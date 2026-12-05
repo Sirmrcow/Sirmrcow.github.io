@@ -403,7 +403,7 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
 
       <section>
         <h2 id="api-versions">API versions</h2>
-        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 18.5. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
+        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 19.0. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
         <table>
           <thead><tr><th>Version</th><th>Added</th></tr></thead>
           <tbody>
@@ -414,6 +414,7 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
             <tr><td>11</td><td><code>memory_grow</code> for a growing heap</td></tr>
             <tr><td>12</td><td>Clipboard</td></tr>
             <tr><td>15</td><td>Changing window options at run time</td></tr>
+            <tr><td>19</td><td>Threads, shared memory, pipes and child processes</td></tr>
           </tbody>
         </table>
         <p>Apps reach the network through the API with UDP and outbound TCP sockets. Sockets belong to the app and close when it exits.</p>
@@ -487,7 +488,7 @@ python tools/fsck.py disk.img --extract <span class="s">"/Desktop/My Notes.txt"<
   <footer class="footer">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
-      <span>Version 0.6, BIP API 18.5</span>
+      <span>Version 0.6, BIP API 19.0</span>
       <a href="index.html">Home</a>
       <a href="download.html">Download</a>
       <a href="publish.html">Publish an app</a>
