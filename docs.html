@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinder OS documentation</title>
+  <meta name="description" content="Build and boot Cinder OS, use the desktop, and write your own .bip apps in C.">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#doc">Skip to content</a>
+
+  <header class="sitebar">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <nav aria-label="Site">
+        <a href="index.html">Home</a>
+        <a href="download.html">Download</a>
+        <a class="hide-sm" href="publish.html">Publish an app</a>
+        <a href="docs.html" aria-current="page">Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="docs">
+    <button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc">Search and contents</button>
+    <nav class="toc" id="toc" aria-label="Documentation">
+      <div class="search">
+        <input id="doc-search" type="search" placeholder="Search the docs" aria-label="Search the docs" aria-controls="search-results" autocomplete="off">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <ul class="search-results" id="search-results" hidden></ul>
+      <div class="toc-groups">
+      <p>Get started</p>
+      <ul>
+        <li><a href="#start">What you need</a></li>
+        <li><a href="#build">Build Cinder</a></li>
+        <li><a href="#vm">Boot in a virtual machine</a></li>
+        <li><a href="#usb">Boot a PC from USB</a></li>
+        <li><a href="#install">Install on a disk</a></li>
+      </ul>
+      <p>Use Cinder</p>
+      <ul>
+        <li><a href="#signin">Sign in</a></li>
+        <li><a href="#desktop">The desktop</a></li>
+        <li><a href="#keys">Keyboard shortcuts</a></li>
+        <li><a href="#terminal">Terminal commands</a></li>
+        <li><a href="#storage">Where your files go</a></li>
+        <li><a href="#drivers">Drivers</a></li>
+      </ul>
+      <p>Make apps</p>
+      <ul>
+        <li><a href="#apps-sdk">Two kinds of app</a></li>
+        <li><a href="#build-in-cinder">Build inside Cinder</a></li>
+        <li><a href="#build-windows">Build on Windows</a></li>
+        <li><a href="#manifest">The bip.xml manifest</a></li>
+        <li><a href="#console-app">A console program</a></li>
+        <li><a href="#window-app">A window app</a></li>
+        <li><a href="#run-app">Run your app</a></li>
+        <li><a href="#api-versions">API versions</a></li>
+        <li><a href="#publish">Publish to the App Store</a></li>
+      </ul>
+      <p>Reference</p>
+      <ul>
+        <li><a href="#architecture">How Cinder is built</a></li>
+        <li><a href="#crashes">If Cinder crashes</a></li>
+        <li><a href="#recover">Recover files</a></li>
+        <li><a href="#limits">Known limits</a></li>
+      </ul>
+      </div>
+    </nav>
+
+    <article class="doc" id="doc">
+      <header class="doc-head">
+        <h1>Cinder OS documentation</h1>
+        <p>How to build and boot Cinder, find your way around the desktop, and write your own apps in C.</p>
+        <div class="quick">
+          <a href="#vm"><b>Try it in a VM</b><span>Boot the ISO in VirtualBox or VMware in a few minutes.</span></a>
+          <a href="#usb"><b>Boot a real PC</b><span>Copy two folders to a USB stick and start from it.</span></a>
+          <a href="#apps-sdk"><b>Make an app</b><span>Write C, build a .bip, and publish it to the App Store.</span></a>
+        </div>
+      </header>
+
+      <!-- ============ Get started ============ -->
+
+      <section>
+        <h2 id="start">What you need</h2>
+        <p>Cinder is built on Windows. To build it and boot it in a virtual machine you need:</p>
+        <ul>
+          <li><b>MSYS2</b> with the UCRT64 GCC and binutils (<code>gcc</code> and <code>ld</code>) on your PATH. The build refuses any other GCC.</li>
+          <li><b>Python 3</b> with Pillow.</li>
+          <li>The audio and video codecs used by Music Player and the Browser, installed from the MSYS2 UCRT64 shell:</li>
+        </ul>
+        <pre class="code">pacman -S mingw-w64-ucrt-x86_64-libsndfile mingw-w64-ucrt-x86_64-wavpack \
+          mingw-w64-ucrt-x86_64-libvpx mingw-w64-ucrt-x86_64-aom</pre>
+        <p>To run it you need either VirtualBox or VMware, or an x86-64 PC with UEFI (or legacy BIOS) and a USB stick.</p>
+      </section>
+
+      <section>
+        <h2 id="build">Build Cinder</h2>
+        <p>From PowerShell in the Cinder folder, run:</p>
+        <pre class="code">.\build.ps1</pre>
+        <p>This builds the kernel, every bundled app, a disk image and an ISO. Add <code>-DiskOnly</code> to skip the ISO.</p>
+        <table>
+          <thead><tr><th>File</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td><code>build/usb/</code></td><td>The files to copy to a USB stick: <code>EFI</code> and <code>System</code></td></tr>
+            <tr><td><code>build/CinderOS.iso</code></td><td>A bootable ISO for virtual machines, UEFI and BIOS</td></tr>
+            <tr><td><code>build/cinder.img</code></td><td>A raw disk image with a GPT and a FAT32 EFI partition</td></tr>
+            <tr><td><code>build/usb/System/Cinder.efi</code></td><td>The kernel</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2 id="vm">Boot in a virtual machine</h2>
+        <h3 id="virtualbox">VirtualBox</h3>
+        <ol>
+          <li>Create a VM with the type <b>Other/Unknown (64-bit)</b>.</li>
+          <li>Turn on <b>UEFI</b> and leave <b>Secure Boot</b> off. 256 MiB of memory is enough.</li>
+          <li>For the mouse, choose <b>PS/2 Mouse</b>, or turn on the <b>USB 3.0 (xHCI)</b> controller and choose <b>USB Mouse</b>. The USB tablet doesn't work.</li>
+          <li>Mount <code>build/CinderOS.iso</code> as the optical drive, put it first in the boot order, and start the VM.</li>
+        </ol>
+        <p>To boot the raw disk image instead, convert it and attach it as a SATA disk:</p>
+        <pre class="code">VBoxManage convertfromraw .\build\cinder.img .\build\cinder.vdi --format VDI</pre>
+
+        <h3 id="vmware">VMware</h3>
+        <p>Choose <b>Other 64-bit</b>, give it at least 256 MiB, attach the ISO with <b>Connect at power on</b> checked, and pick <b>UEFI</b> or <b>BIOS</b> in the firmware options.</p>
+
+        <div class="note">
+          <p>A VM booted from the ISO alone has no writable FAT32 volume, so your account, notes and wallpapers last only until you restart. Attach <code>build/cinder.img</code> as a USB stick or disk to keep them.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="usb">Boot a PC from USB</h2>
+        <ol>
+          <li>Use a FAT32 USB stick. Formatting erases it, so back up its files first.</li>
+          <li>Copy <code>EFI</code> and <code>System</code> from <code>build/usb/</code> to the root of the stick. Copy <code>Apps</code> too if you added your own apps.</li>
+          <li>Turn off Secure Boot in your PC's firmware settings. Cinder isn't signed yet.</li>
+          <li>Restart, open your PC's one-time boot menu, and choose the UEFI entry for the stick.</li>
+        </ol>
+        <div class="note warn">
+          <p>If your PC uses BitLocker or Windows Device Encryption, make sure you have the recovery key before you change any firmware settings. Turn Secure Boot back on when you're done.</p>
+        </div>
+        <h3 id="legacy-bios">Legacy BIOS</h3>
+        <p>On a PC without UEFI, write the whole <code>build/cinder.img</code> to the stick (this erases it) and choose its legacy boot entry. The BIOS loader needs E820 memory information, extended disk reads and a 32-bit VBE framebuffer.</p>
+      </section>
+
+      <section>
+        <h2 id="install">Install on a disk</h2>
+        <p>Cinder can install itself on an internal SATA or NVMe disk, so it starts without a USB stick and keeps your files on that disk.</p>
+        <ol>
+          <li>Start Cinder from the USB stick or ISO in <b>UEFI</b> mode.</li>
+          <li>Open <b>Settings &gt; Install Cinder</b>, or type <code>install</code> in the Terminal.</li>
+          <li>Choose a disk. Each one is labelled <i>Empty</i>, <i>Has data (maybe Windows)</i>, <i>Cinder is installed here</i>, or <i>Too small</i>. You need at least 1&nbsp;GB.</li>
+          <li>Type <b>INSTALL</b> to confirm an empty disk. For a disk with data, Cinder warns you first and you must type <b>ERASE</b>.</li>
+          <li>When it says <i>Cinder is installed</i>, shut down, remove the stick or ISO, and start the computer again.</li>
+        </ol>
+        <div class="note warn">
+          <p>ERASE deletes everything on that disk for good, including Windows. Back up first.</p>
+        </div>
+        <p>Cinder protects your other disks: every disk starts read-only, and Cinder writes only to its own FAT32 volume, to a partition with its <code>System/CINDEROS.ID</code> marker, or to the disk you chose during installation.</p>
+      </section>
+
+      <!-- ============ Use Cinder ============ -->
+
+      <section>
+        <h2 id="signin">Sign in</h2>
+        <p>The first time Cinder starts, it asks for your name and an optional password. After that it shows the sign-in screen with the time and your name. Cinder never stores your password, only a salted SHA-256 hash of it, in <code>System/CINDER.CFG</code>.</p>
+        <p>To lock the screen, click your name in the menu bar, choose <b>Lock now</b> in Settings, or type <code>lock</code> in the Terminal.</p>
+      </section>
+
+      <section>
+        <h2 id="desktop">The desktop</h2>
+        <ul>
+          <li><b>Cinder menu.</b> Click <b>Cinder</b> in the menu bar to open apps, sleep, restart, shut down or lock. Right-click an app there and choose <b>Add desktop shortcut</b>.</li>
+          <li><b>Dock.</b> Magnifies icons under the pointer and shows a dot under each open app.</li>
+          <li><b>Spotlight.</b> Finds apps and actions such as Wi-Fi or Restart. It also does sums: type <code>(2+3)*1.5</code> and press <kbd>Enter</kbd> to copy the answer.</li>
+          <li><b>Control Center.</b> The switches icon beside the clock: Wi-Fi, brightness, wallpapers and the 24-hour clock.</li>
+          <li><b>Windows.</b> Drag by the title bar, double-click it to zoom. Red closes, yellow minimizes, green maximizes.</li>
+          <li><b>Settings.</b> Wi-Fi, General, Displays (brightness, resolution up to 4K and refresh rate), Wallpaper, Date &amp; Time and Password.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="keys">Keyboard shortcuts</h2>
+        <table>
+          <thead><tr><th>Keys</th><th>What they do</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Esc</kbd></td><td>Open the Cinder menu</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Space</kbd></td><td>Open Spotlight</td></tr>
+            <tr><td><kbd>F1</kbd> to <kbd>F4</kbd></td><td>Open Notes, Terminal, System and Settings</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>M</kbd></td><td>Open the focused app's commands in the menu bar</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>F4</kbd></td><td>Close the active window</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save in Notes right away</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>T</kbd> / <kbd>W</kbd> / <kbd>L</kbd></td><td>Browser: new tab, close tab, edit the address</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2 id="terminal">Terminal commands</h2>
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>help</code></td><td>List the commands</td></tr>
+            <tr><td><code>apps</code></td><td>List installed programs with their version and developer</td></tr>
+            <tr><td><code>run NAME</code></td><td>Start a program, for example <code>run hello</code></td></tr>
+            <tr><td><code>ls [FOLDER]</code></td><td>List a folder</td></tr>
+            <tr><td><code>files</code>, <code>notes</code>, <code>settings</code></td><td>Open those apps</td></tr>
+            <tr><td><code>theme [NAME]</code></td><td>Change the theme</td></tr>
+            <tr><td><code>brightness [N]</code></td><td>Set brightness from 10 to 100</td></tr>
+            <tr><td><code>battery</code>, <code>mem</code></td><td>Show the battery and memory</td></tr>
+            <tr><td><code>lock</code>, <code>sleep</code></td><td>Lock the screen or sleep</td></tr>
+            <tr><td><code>install</code></td><td>Install Cinder on a disk</td></tr>
+            <tr><td><code>crash</code></td><td>Show the last crash report</td></tr>
+            <tr><td><code>profile N</code></td><td>Measure where time goes for N seconds; the report goes to the serial log</td></tr>
+            <tr><td><code>about</code>, <code>clear</code></td><td>Show system information, clear the screen</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2 id="storage">Where your files go</h2>
+        <p>Cinder keeps everything on the USB stick it started from, or on the disk it's installed on.</p>
+        <table>
+          <thead><tr><th>Path</th><th>Contents</th></tr></thead>
+          <tbody>
+            <tr><td><code>System/</code></td><td>The OS, bundled apps, settings and wallpapers. Apps can read it but can't change it.</td></tr>
+            <tr><td><code>System/CINDER.CFG</code></td><td>Your account, settings and Wi-Fi networks. Private to the system.</td></tr>
+            <tr><td><code>Apps/NAME/NAME.BIP</code></td><td>Apps you added</td></tr>
+            <tr><td><code>Desktop/</code></td><td>Desktop shortcuts and files</td></tr>
+            <tr><td><code>NOTES.TXT</code></td><td>Your note, saved two seconds after you stop typing</td></tr>
+            <tr><td><code>CALENDAR.DAT</code>, <code>TASKS.DAT</code></td><td>Calendar events and to-do items</td></tr>
+          </tbody>
+        </table>
+        <p>Wallpapers are 24- or 32-bit BMP files in <code>System/WALLPAPR/</code>, scaled to fill the screen.</p>
+      </section>
+
+      <section>
+        <h2 id="drivers">Drivers</h2>
+        <p>The <b>Drivers</b> app lists every part Cinder finds in your computer and what handles it:</p>
+        <ul>
+          <li><b>Built in.</b> USB 3, SATA, NVMe and Intel Ethernet are always part of Cinder.</li>
+          <li><b>Install.</b> An installable driver exists. It starts right away and on every boot after. <b>Remove</b> stops it from the next restart.</li>
+          <li><b>Firmware display.</b> A graphics card without a Cinder driver. The picture uses the mode the firmware set up.</li>
+          <li><b>No driver yet.</b> Cinder can't use this part.</li>
+        </ul>
+        <p>Installable drivers so far are <b>SVGA II graphics</b> for VMware and VirtualBox, which draws the pointer and moves dragged windows in hardware, and an <b>NVIDIA driver</b> for GeForce RTX 50 cards that is still in progress.</p>
+      </section>
+
+      <!-- ============ Make apps ============ -->
+
+      <section>
+        <h2 id="apps-sdk">Two kinds of app</h2>
+        <p>A Cinder app builds into a single <code>.BIP</code> package. You only need some C; no OS programming experience.</p>
+        <table>
+          <thead><tr><th>Kind</th><th>Starts at</th><th>Can do</th></tr></thead>
+          <tbody>
+            <tr><td>Console program</td><td><code>int main(void)</code></td><td>Print to the Terminal, read input, and use a small C library with POSIX-style file calls</td></tr>
+            <tr><td>Cinder app</td><td><code>int bip_main(const BipApi *api)</code></td><td>Open a window, draw, handle mouse and keyboard, use menu commands, timers, files and the network</td></tr>
+          </tbody>
+        </table>
+        <p>Each app runs in user mode in its own address space. Some limits to plan around:</p>
+        <ul>
+          <li>The stack is small. Put large arrays at file scope: <code>static char buffer[8192];</code></li>
+          <li>Up to four apps run at once, and up to 32 apps load per boot.</li>
+          <li>Package names are 1 to 8 letters, digits, <code>_</code> or <code>-</code>.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="build-in-cinder">Build inside Cinder</h2>
+        <ol>
+          <li>Open <b>App Store</b>, choose <b>Install</b> beside <b>C Compiler</b>, then <b>Open</b>.</li>
+          <li>Put your C files, <code>bip.xml</code> and <code>icon.ico</code> in a folder, such as <code>/MYAPP</code>. Edit them in <b>Code Editor</b>.</li>
+          <li>In C Compiler, type the folder path and choose <b>Build</b>. The log shows any errors.</li>
+          <li>Choose <b>Run</b>. The app is saved to <code>/Apps/ID/ID.BIP</code> and appears in the Cinder menu.</li>
+        </ol>
+        <p>The compiler is TinyCC with the Cinder SDK. On a live ISO with nowhere to save, <b>Sample</b> builds a two-file example for the current session.</p>
+      </section>
+
+      <section>
+        <h2 id="build-windows">Build on Windows</h2>
+        <h3 id="one-file">One file</h3>
+        <p>Open <b>BIP-Maker.exe</b> and drop your <code>.c</code> file on it. It saves <code>NAME.BIP</code> beside the source and works out whether it's a console program or a window app. From a prompt:</p>
+        <pre class="code">BIP-Maker.exe --build myapp.c
+BIP-Maker.exe --build tool.c --console --out C:\stuff\TOOL.BIP</pre>
+        <h3 id="a-project">A project</h3>
+        <p>For several files, start a project. It comes with two C files, a header and a starter icon:</p>
+        <pre class="code">python -m pip install Pillow
+python tools/bip_pack.py init MyApp --name <span class="s">"My App"</span>
+python tools/bip_pack.py build MyApp
+python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
+        <p>Add <code>--console</code> to <code>init</code> for a console program. The build writes <code>dist/Apps/MYAPP/MYAPP.BIP</code>.</p>
+      </section>
+
+      <section>
+        <h2 id="manifest">The bip.xml manifest</h2>
+        <pre class="code">&lt;bip id=<span class="s">"MYAPP"</span> kind=<span class="s">"window"</span>&gt;
+  &lt;name&gt;My App&lt;/name&gt;
+  &lt;description&gt;A tool for organizing notes.&lt;/description&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+  &lt;developer&gt;Your Name&lt;/developer&gt;
+  &lt;window width=<span class="s">"960"</span> height=<span class="s">"540"</span> resizable=<span class="s">"true"</span> minimizable=<span class="s">"true"</span> /&gt;
+&lt;/bip&gt;</pre>
+        <table>
+          <thead><tr><th>Setting</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>Package and folder name, 1 to 8 characters. Set it so renaming the app doesn't change it.</td></tr>
+            <tr><td><code>kind</code></td><td><code>window</code> (default) or <code>console</code></td></tr>
+            <tr><td><code>name</code>, <code>description</code></td><td>Up to 31 and 191 characters. The description shows in <code>apps</code>.</td></tr>
+            <tr><td><code>version</code>, <code>developer</code></td><td>Optional, up to 31 and 63 characters</td></tr>
+            <tr><td><code>window</code></td><td>Starting size, from 160×100 to 1920×1080</td></tr>
+            <tr><td><code>source</code>, <code>include</code></td><td>Optional paths, such as <code>&lt;source path="src/main.c" /&gt;</code>. Without them, the builder finds C files by itself.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2 id="console-app">A console program</h2>
+        <pre class="code"><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    printf(<span class="s">"Hello from my first Cinder app!\n"</span>);
+    <span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= 5; ++i) {
+        printf(<span class="s">"%d squared is %d\n"</span>, i, i * i);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+        <p>Run it and the output appears in the Terminal, followed by <code>Exit status: 0</code>. The C library covers allocation, strings, <code>printf</code>, <code>qsort</code>, <code>strtol</code> and friends, and <code>open</code>, <code>read</code>, <code>lseek</code> and <code>close</code> on the Cinder volume. Read typed input with <code>getchar</code>, <code>fgets</code> or <code>read(STDIN_FILENO, ...)</code>.</p>
+        <p>To port an existing C program:</p>
+        <pre class="code">python tools/bip_pack.py compile --console source.c -o SOURCE.BIP</pre>
+        <p>Programs that need threads, subprocesses, sockets or Windows libraries need changes first.</p>
+      </section>
+
+      <section>
+        <h2 id="window-app">A window app</h2>
+        <p>Every window app has the same shape:</p>
+        <ol>
+          <li>Check <code>api-&gt;version</code>. Windows need version 2.</li>
+          <li>Open a window with <code>window_open</code>.</li>
+          <li>Draw, then call <code>present</code> to show it.</li>
+          <li>Loop on <code>wait_event</code> until it returns 0, which means the window was closed.</li>
+        </ol>
+        <pre class="code"><span class="kw">#include</span> <span class="s">"bip.h"</span>
+
+<span class="kw">static const</span> BipApi *api;
+<span class="kw">static int</span> width, height, clicks;
+
+<span class="kw">static void</span> draw(<span class="kw">void</span>)
+{
+    api-&gt;fill(0, 0, width, height, 0xf3f6ff);
+    api-&gt;text(40, 24, 0x1c2340, BIP_FONT_UI, <span class="s">"Press Space or click"</span>);
+    api-&gt;round_rect(40, 80, 180, 48, 12, clicks % 2 ? 0xff5a1f : 0x4654c8);
+    api-&gt;present();
+}
+
+<span class="kw">int</span> bip_main(<span class="kw">const</span> BipApi *cinder)
+{
+    api = cinder;
+    <span class="kw">if</span> (api-&gt;version &lt; 2) <span class="kw">return</span> 1;   <span class="c">/* windows need API 2 */</span>
+
+    api-&gt;window_open(<span class="s">"Clicker"</span>, 360, 220);
+    api-&gt;window_size(&amp;width, &amp;height);
+    draw();
+
+    BipEvent event;
+    <span class="kw">while</span> (api-&gt;wait_event(&amp;event)) {    <span class="c">/* 0 when the window closes */</span>
+        <span class="kw">if</span> (event.type == BIP_EVENT_CLICK ||
+            (event.type == BIP_EVENT_KEY &amp;&amp; event.key == <span class="s">' '</span>)) {
+            ++clicks;
+            draw();
+        }
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+        <h3 id="ready-made-controls">Ready-made controls</h3>
+        <p>Include <code>bip_ui.h</code> for labels, buttons, checkboxes and text fields with keyboard focus. Set up <code>BipUi ui = {.api = api};</code>, pass each event to <code>bip_ui_handle</code>, and redraw with <code>bip_ui_draw</code> when it reports a change.</p>
+        <table>
+          <thead><tr><th>Result</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>BIP_UI_CHANGED</code></td><td>A checkbox or field has a new value</td></tr>
+            <tr><td><code>BIP_UI_ACTIVATE</code></td><td>A button was pressed, or Enter in a field</td></tr>
+            <tr><td><code>BIP_UI_REDRAW</code></td><td>Focus or the caret moved</td></tr>
+            <tr><td><code>BIP_UI_NONE</code></td><td>Not a control event; handle it yourself</td></tr>
+          </tbody>
+        </table>
+        <p>The project that <code>bip_pack.py init</code> creates is a complete working example.</p>
+      </section>
+
+      <section>
+        <h2 id="run-app">Run your app</h2>
+        <ul>
+          <li><b>USB stick or installed disk.</b> Copy the <code>MYAPP</code> folder from <code>dist/Apps</code> into <code>Apps</code> on the Cinder volume, then restart.</li>
+          <li><b>Virtual machine.</b> Use <code>build --iso</code>, or <code>python tools/bip_pack.py iso PACKAGE.BIP -o Test.iso</code>.</li>
+        </ul>
+        <p>Open it from the Cinder menu, or type <code>run MYAPP</code> in the Terminal.</p>
+      </section>
+
+      <section>
+        <h2 id="api-versions">API versions</h2>
+        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 18.5. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
+        <table>
+          <thead><tr><th>Version</th><th>Added</th></tr></thead>
+          <tbody>
+            <tr><td>2</td><td>Windows, drawing, events, files</td></tr>
+            <tr><td>6, 7</td><td>Plain HTTP, then HTTPS for the Browser</td></tr>
+            <tr><td>9</td><td>Terminal input for console programs</td></tr>
+            <tr><td>10</td><td>Bitmap drawing and held keys, enough for DOOM</td></tr>
+            <tr><td>11</td><td><code>memory_grow</code> for a growing heap</td></tr>
+            <tr><td>12</td><td>Clipboard</td></tr>
+            <tr><td>15</td><td>Changing window options at run time</td></tr>
+          </tbody>
+        </table>
+        <p>Apps reach the network through the API with UDP and outbound TCP sockets. Sockets belong to the app and close when it exits.</p>
+      </section>
+
+      <section>
+        <h2 id="publish">Publish to the App Store</h2>
+        <p>Anyone can send an app for the App Store. Each one is checked automatically, then reviewed by hand. Once it's approved, it appears in the App Store inside Cinder, ready to install.</p>
+        <ol>
+          <li>Give your <code>bip.xml</code> a fixed <code>id</code>, a <code>name</code>, <code>version</code>, <code>developer</code> and <code>description</code>.</li>
+          <li>Build the package and put <code>ID.BIP</code> in a zip file. GitHub doesn't accept <code>.bip</code> attachments directly.</li>
+          <li>Open the <a href="publish.html">Publish page</a>, choose <b>Submit your app</b>, fill in the form and attach the zip.</li>
+          <li>A check runs on your package within a few minutes and comments with what it found. Fix anything it flags by editing the issue.</li>
+          <li>When the app is approved, it's added to the App Store catalog and the issue closes.</li>
+        </ol>
+        <p>To update an app, submit it again from the same GitHub account with the same <code>id</code> and a higher version. The full rules are on the <a href="publish.html#rules">Publish page</a>.</p>
+      </section>
+
+      <!-- ============ Reference ============ -->
+
+      <section>
+        <h2 id="architecture">How Cinder is built</h2>
+        <pre class="code">kernel/     the operating system (freestanding C, no libc)
+  boot/     UEFI loader and launcher; bios/ for legacy BIOS
+  core/     start-up, processes, app loader, crash handling
+  mm/       page allocator and page tables
+  fs/       block devices, FAT32, disk mounting, installer
+  drivers/  ACPI, PCI, USB, storage, network, GPU, sound
+  net/      IP, DHCP, TCP, Wi-Fi
+  gui/      window manager, drawing, boot and sign-in screens
+apps/       bundled apps
+sdk/        headers and runtimes for writing apps
+tools/      build, packaging, image, test and VM scripts</pre>
+        <p>The UEFI loader gets the framebuffer and memory map, leaves boot services, and hands over to <code>kernel_main</code>. That brings up the CPU tables, memory, ACPI, the APIC and other cores, PCI drivers, USB, storage, settings and the sign-in screen, then runs the desktop.</p>
+        <p>Every write to any disk passes one check in <code>kernel/fs/blockdev.c</code>, which is how Cinder keeps its promise not to touch your other disks.</p>
+      </section>
+
+      <section>
+        <h2 id="crashes">If Cinder crashes</h2>
+        <p>If the kernel crashes, Cinder shows what went wrong, saves <code>CRASH.TXT</code> to the top folder of its volume, and restarts after a countdown. On the next start a notice says so, and <code>crash</code> in the Terminal shows the full report.</p>
+        <p>After three crashes within a minute of starting, Cinder stops restarting and asks you to switch the computer off and on. A crash in an app only closes that app.</p>
+      </section>
+
+      <section>
+        <h2 id="recover">Recover files</h2>
+        <p>The FAT32 checker reads a raw disk image without changing it. List the files, then copy one out:</p>
+        <pre class="code">python tools/fsck.py disk.img --tree
+python tools/fsck.py disk.img --extract <span class="s">"/Desktop/My Notes.txt"</span> recovered-notes.txt</pre>
+        <p>It won't overwrite an existing file, and it needs a volume that passes its structural check.</p>
+      </section>
+
+      <section>
+        <h2 id="limits">Known limits</h2>
+        <ul>
+          <li>Sleep turns the screen off and idles. It isn't suspend-to-RAM.</li>
+          <li>Real graphics cards draw through the firmware display, without acceleration.</li>
+          <li>Wi-Fi works only with the RTL8852AU USB stick, and needs its firmware file at build time.</li>
+          <li>FAT32 limits files to just under 4&nbsp;GiB.</li>
+          <li>The Browser supports TLS 1.2, not yet 1.3, and IPv4 only.</li>
+          <li>Secure Boot must be off.</li>
+        </ul>
+      </section>
+
+      <nav class="pager" aria-label="More">
+        <a href="download.html"><small>Get the files</small>Download Cinder</a>
+        <a href="publish.html" style="text-align:right"><small>Share what you made</small>Publish an app</a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <span>Version 0.6, BIP API 18.5</span>
+      <a href="index.html">Home</a>
+      <a href="download.html">Download</a>
+      <a href="publish.html">Publish an app</a>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

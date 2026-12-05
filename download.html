@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download Cinder OS</title>
+  <meta name="description" content="Download the Cinder OS ISO, disk image and USB files, and BIP Maker for building apps on Windows.">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="sitebar">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <nav aria-label="Site">
+        <a href="index.html">Home</a>
+        <a href="download.html" aria-current="page">Download</a>
+        <a class="hide-sm" href="publish.html">Publish an app</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <h1>Download Cinder</h1>
+        <p class="page-lede">Everything you need to run Cinder and build apps for it. <span id="release-info">Latest release</span>.</p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap">
+        <h2>Run Cinder</h2>
+        <p class="section-intro">Pick the file for where you want to run it. Not sure? Start with the ISO in a virtual machine.</p>
+        <ul class="dl-list">
+          <li class="dl-main">
+            <div>
+              <h3>CinderOS.iso</h3>
+              <p>For VirtualBox and VMware. Boots with UEFI or legacy BIOS. Mount it as the virtual optical drive.</p>
+              <p class="dl-meta"><span data-size="CinderOS.iso">ISO image</span><span><a href="docs.html#vm">How to boot it</a></span></p>
+            </div>
+            <a class="btn btn-primary" href="https://github.com/Sirmrcow/CinderOS-releases/releases/latest/download/CinderOS.iso">Download ISO</a>
+          </li>
+          <li>
+            <div>
+              <h3>CinderOS-USB.zip</h3>
+              <p>The <code>EFI</code> and <code>System</code> folders. Unzip them onto a FAT32 USB stick to start a UEFI PC from it.</p>
+              <p class="dl-meta"><span data-size="CinderOS-USB.zip">Zip file</span><span><a href="docs.html#usb">How to boot a PC</a></span></p>
+            </div>
+            <a class="btn btn-quiet" href="https://github.com/Sirmrcow/CinderOS-releases/releases/latest/download/CinderOS-USB.zip">Download USB files</a>
+          </li>
+          <li>
+            <div>
+              <h3>cinder.img</h3>
+              <p>A whole disk image with a GPT, a FAT32 partition and BIOS boot code. Write it to a USB stick for older PCs without UEFI, or convert it to a VirtualBox disk.</p>
+              <p class="dl-meta"><span data-size="cinder.img">Disk image</span><span><a href="docs.html#legacy-bios">Legacy BIOS</a></span></p>
+            </div>
+            <a class="btn btn-quiet" href="https://github.com/Sirmrcow/CinderOS-releases/releases/latest/download/cinder.img">Download image</a>
+          </li>
+        </ul>
+        <div class="note warn" style="max-width:72ch">
+          <p>Cinder isn't signed yet, so Secure Boot must be off to start it on a real PC. If your PC uses BitLocker, make sure you have the recovery key before you change firmware settings.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight band">
+      <div class="wrap">
+        <h2>Build apps</h2>
+        <p class="section-intro">Write apps in C on Windows and turn them into <code>.bip</code> packages. You can also build apps inside Cinder with the C compiler from its App Store.</p>
+        <ul class="dl-list">
+          <li class="dl-main">
+            <div>
+              <h3>BIP Maker and SDK</h3>
+              <p>A Windows app that builds a C file or a project folder into a <code>.bip</code>. Drop a file on it, or run <code>BIP-Maker.exe --build myapp.c</code>. Includes the SDK headers and <code>bip_pack.py</code>.</p>
+              <p class="dl-meta"><span data-size="BIP-Maker.zip">Zip file</span><span>Needs MSYS2 UCRT64 GCC and Python 3 with Pillow</span><span><a href="docs.html#build-windows">How to use it</a></span></p>
+            </div>
+            <a class="btn btn-primary" href="https://github.com/Sirmrcow/CinderOS-releases/releases/latest/download/BIP-Maker.zip">Download BIP Maker</a>
+          </li>
+        </ul>
+        <p style="margin-top:2rem">Made something? <a href="publish.html">Publish it to the App Store</a></p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap">
+        <div class="two-col">
+          <div>
+            <h2>What you need</h2>
+            <ul class="plain">
+              <li>An x86-64 PC with UEFI or legacy BIOS, or VirtualBox or VMware</li>
+              <li>256 MiB of memory</li>
+              <li>A FAT32 USB stick to keep your files between restarts</li>
+              <li>A USB or PS/2 keyboard and mouse</li>
+            </ul>
+          </div>
+          <div>
+            <h2>Check your download</h2>
+            <p class="section-intro" style="margin-bottom:1rem">Each release lists the SHA-256 of every file in <a href="https://github.com/Sirmrcow/CinderOS-releases/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. Compare it with:</p>
+            <pre class="code">Get-FileHash .\CinderOS.iso -Algorithm SHA256</pre>
+            <p><a href="https://github.com/Sirmrcow/CinderOS-releases/releases">All releases and older versions</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <span>Version 0.6, BIP API 18.5</span>
+      <a href="publish.html">Publish an app</a>
+      <a href="docs.html">Documentation</a>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

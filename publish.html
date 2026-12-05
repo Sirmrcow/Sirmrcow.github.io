@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publish an app for Cinder OS</title>
+  <meta name="description" content="Send your .bip app for review. Approved apps appear in the App Store inside Cinder OS.">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="sitebar">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <nav aria-label="Site">
+        <a href="index.html">Home</a>
+        <a href="download.html">Download</a>
+        <a class="hide-sm" href="publish.html" aria-current="page">Publish an app</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <h1>Put your app in the App Store</h1>
+        <p class="page-lede">Send your <code>.bip</code> for review. Once it's approved, everyone running Cinder can install it from the App Store on their desktop.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/Sirmrcow/cinder-apps/issues/new?template=submit-app.yml">Submit your app</a>
+          <a class="btn btn-quiet" href="#rules">Read the rules</a>
+        </div>
+        <p class="fine">Submitting needs a free GitHub account. Your submission is public, so others can see it while it's reviewed.</p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap">
+        <h2>From your PC to every Cinder desktop</h2>
+        <ol class="steps steps-4">
+          <li>
+            <h3>Build</h3>
+            <p>Build your app with BIP Maker or the C compiler in Cinder. Give <code>bip.xml</code> a fixed <code>id</code>, a name, version and description.</p>
+          </li>
+          <li>
+            <h3>Submit</h3>
+            <p>Zip your <code>ID.BIP</code>, choose <b>Submit your app</b>, fill in the form and attach the zip.</p>
+          </li>
+          <li>
+            <h3>Checked and reviewed</h3>
+            <p>An automatic check reads your package in a few minutes and comments on the submission. Then a person tries the app.</p>
+          </li>
+          <li>
+            <h3>Published</h3>
+            <p>Approved apps go straight into the App Store catalog. Cinder shows them the next time someone opens the App Store.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section tight band" id="rules">
+      <div class="wrap">
+        <h2>What gets approved</h2>
+        <p class="section-intro">The App Store is for apps people can trust. These rules keep it that way.</p>
+        <div class="two-col">
+          <div>
+            <h3 class="rule-head yes">Approved</h3>
+            <ul class="plain">
+              <li>Apps that start, do what the description says, and close cleanly</li>
+              <li>A link to the source code, so the review can check what the app does</li>
+              <li>An honest name, description and icon that aren't copied from another app or brand</li>
+              <li>Files saved only where the app needs them, such as its own data file</li>
+              <li>Games, tools, ports of open source programs and experiments</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="rule-head no">Not approved</h3>
+            <ul class="plain">
+              <li>Anything that deletes, hides or damages other files</li>
+              <li>Apps that send your data anywhere without saying so in the app</li>
+              <li>Packages that crash on start or hang the desktop</li>
+              <li>Content you don't have the rights to, such as other people's art, music or games</li>
+              <li>Hateful, sexual or violent content, or anything illegal</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap">
+        <div class="two-col">
+          <div>
+            <h2>Before you submit</h2>
+            <ul class="checklist">
+              <li>The package builds and runs on the latest Cinder</li>
+              <li><code>id</code> is 1 to 8 letters, digits, <code>_</code> or <code>-</code>, and is yours alone</li>
+              <li><code>version</code> is set, such as <code>1.0.0</code></li>
+              <li><code>description</code> says in one sentence what the app does</li>
+              <li>The zip holds just one file: <code>ID.BIP</code></li>
+              <li>Your source code is public, for example on GitHub</li>
+            </ul>
+          </div>
+          <div>
+            <h2>A manifest that's ready</h2>
+<pre class="code">&lt;bip id=<span class="s">"SNAKE2"</span> kind=<span class="s">"window"</span>&gt;
+  &lt;name&gt;Snake Deluxe&lt;/name&gt;
+  &lt;description&gt;Snake with levels and a high score table.&lt;/description&gt;
+  &lt;version&gt;1.2.0&lt;/version&gt;
+  &lt;developer&gt;Your Name&lt;/developer&gt;
+  &lt;window width=<span class="s">"640"</span> height=<span class="s">"480"</span> /&gt;
+&lt;/bip&gt;</pre>
+            <p>The <code>id</code> becomes the folder the app installs into, <code>Apps/SNAKE2/SNAKE2.BIP</code>. Keep it the same for every update.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight band" id="store">
+      <div class="wrap">
+        <h2>In the App Store now</h2>
+        <p class="section-intro">Every app here has been reviewed. Open the App Store in Cinder to install them.</p>
+        <div id="catalog"><p class="catalog-empty">Loading the catalog…</p></div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap">
+        <h2>Questions</h2>
+        <dl class="faq">
+          <dt>How long does a review take?</dt>
+          <dd>Reviews are done by hand, usually within a few days. The automatic check comments within minutes, so you'll know quickly if something in the package needs fixing.</dd>
+          <dt>How do I update my app?</dt>
+          <dd>Submit again from the same GitHub account with the same <code>id</code> and a higher <code>version</code>. Only the account that first published an <code>id</code> can update it.</dd>
+          <dt>Can I take my app down?</dt>
+          <dd>Yes. Open an issue in the <a href="https://github.com/Sirmrcow/cinder-apps/issues">cinder-apps repository</a> from the account that published it and ask for it to be removed.</dd>
+          <dt>Can I charge for my app?</dt>
+          <dd>Not yet. Every app in the App Store is free.</dd>
+          <dt>What if my app isn't approved?</dt>
+          <dd>The review comment says which rule it broke. Fix it and submit again.</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <span>Version 0.6, BIP API 18.5</span>
+      <a href="download.html">Download</a>
+      <a href="docs.html">Documentation</a>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinder OS</title>
+  <meta name="description" content="Cinder is a small x86-64 operating system written from scratch in C. It boots from UEFI or BIOS and runs its own kernel, drivers, desktop and apps.">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preload" href="fonts/Cantarell-VF.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Icons drawn for the website (the OS's own Dock art is not ours to publish) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-term" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4270"/><stop offset="1" stop-color="#151a33"/></linearGradient>
+      <linearGradient id="g-files" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb0f5"/><stop offset="1" stop-color="#4f73cf"/></linearGradient>
+      <linearGradient id="g-notes" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27e"/><stop offset="1" stop-color="#f5a531"/></linearGradient>
+      <linearGradient id="g-set" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7b0c9"/><stop offset="1" stop-color="#5f6987"/></linearGradient>
+      <linearGradient id="g-store" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a55"/><stop offset="1" stop-color="#e2470e"/></linearGradient>
+    </defs>
+    <symbol id="i-term" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#g-term)"/><path d="M16 22l10 9-10 9" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 42h16" stroke="#ffb347" stroke-width="4.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-files" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#g-files)"/><path d="M13 21a3 3 0 013-3h10l4 5h18a3 3 0 013 3v18a3 3 0 01-3 3H16a3 3 0 01-3-3z" fill="#fff"/><path d="M13 28h38" stroke="#c7d6fa" stroke-width="2"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#g-notes)"/><rect x="14" y="12" width="36" height="42" rx="5" fill="#fffaf0"/><path d="M20 24h24M20 32h24M20 40h16" stroke="#e0a640" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-set" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#g-set)"/><circle cx="32" cy="32" r="15" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="5.9 5.9"/><circle cx="32" cy="32" r="12" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#6d7795"/></symbol>
+    <symbol id="i-store" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#g-store)"/><path d="M18 25h28l-2.5 22a3 3 0 01-3 2.7H23.5a3 3 0 01-3-2.7z" fill="#fff"/><path d="M25 25v-3a7 7 0 0114 0v3" fill="none" stroke="#fff" stroke-width="3.5"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 64 64"><path d="M43 19a18 18 0 100 26" fill="none" stroke="#ff5a1f" stroke-width="7" stroke-linecap="round"/><circle cx="47" cy="32" r="3.6" fill="#ffb347"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2.5h8a2 2 0 012 2V17a2 2 0 01-2 2H5a2 2 0 01-2-2z" fill="#6f8fd8"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="#fff" stroke="#9aa3c2" stroke-width="1.4"/><path d="M14 3v4h4" fill="none" stroke="#9aa3c2" stroke-width="1.4"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="#ff5a1f"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="#ff5a1f" stroke-width="1.6"/></symbol>
+  </svg>
+
+  <header class="sitebar">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <nav aria-label="Site">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="download.html">Download</a>
+        <a class="hide-sm" href="publish.html">Publish an app</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-text">
+          <h1>An operating system written from the first instruction.</h1>
+          <div>
+            <p class="hero-lede">Cinder boots straight from your PC's firmware into its own kernel, drivers and desktop. No Linux, no GRUB, no C library. Just freestanding C.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="download.html">Download Cinder</a>
+              <a class="btn btn-quiet" href="docs.html#start">Read the guide</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen-stage">
+        <p class="screen-hint" id="screen-hint">
+          <span>This desktop works.</span>
+          <span><b>Click the Dock</b> to open apps</span>
+          <span><b>Drag</b> windows by their title</span>
+          <span>Type <b>help</b> in the Terminal</span>
+          <span class="hide-sm"><b>Ctrl+Space</b> for Spotlight</span>
+        </p>
+        <div class="monitor">
+          <div class="screen" id="screen" role="region" aria-label="A working model of the Cinder OS desktop">
+            <div class="desktop" id="desktop">
+
+              <div class="menubar">
+                <button class="mb-btn" id="mb-logo" aria-label="Cinder menu" aria-haspopup="true" aria-expanded="false"><svg aria-hidden="true"><use href="#i-logo"/></svg></button>
+                <span class="mb-app" id="mb-app">Terminal</span>
+                <span class="grow"></span>
+                <span class="mb-btn mb-user hide-sm"><i>A</i>Alex</span>
+                <svg class="hide-sm" width="15" height="15" viewBox="0 0 24 24" aria-label="Wi-Fi connected"><path d="M2 9a15 15 0 0120 0M5.5 12.5a10 10 0 0113 0M9 16a5 5 0 016 0" fill="none" stroke="#1b2140" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.6" fill="#1b2140"/></svg>
+                <button class="mb-btn" id="mb-search" aria-label="Spotlight"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#1b2140" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="#1b2140" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+                <span id="clock">Sat 5 Dec 10:24</span>
+              </div>
+
+              <div class="menu" id="menu" role="menu" hidden>
+                <button role="menuitem" data-open="terminal"><svg class="ico"><use href="#i-term"/></svg>Terminal</button>
+                <button role="menuitem" data-open="files"><svg class="ico"><use href="#i-files"/></svg>Files</button>
+                <button role="menuitem" data-open="notes"><svg class="ico"><use href="#i-notes"/></svg>Notes</button>
+                <button role="menuitem" data-open="settings"><svg class="ico"><use href="#i-set"/></svg>Settings</button>
+                <button role="menuitem" data-open="store"><svg class="ico"><use href="#i-store"/></svg>App Store</button>
+                <hr>
+                <button role="menuitem" data-open="about">About Cinder</button>
+                <button role="menuitem" data-action="sleep">Sleep</button>
+                <button role="menuitem" data-action="lock">Lock Screen</button>
+              </div>
+
+              <!-- Terminal -->
+              <section class="win win-term" data-app="terminal" data-title="Terminal" style="left:5%;top:11%;width:55%;height:62%">
+                <header class="win-title"><span class="lights"><button class="l-close" aria-label="Close Terminal">×</button><button class="l-min" aria-label="Minimize Terminal">−</button><button class="l-max" aria-label="Zoom Terminal">+</button></span>Terminal</header>
+                <div class="win-body term" id="term">
+                  <pre class="term-out" id="term-out"></pre><span id="term-line"><span class="p">cinder&gt;</span> <span id="typed" class="k"></span><span class="caret"></span></span>
+                  <input class="term-input" id="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command">
+                </div>
+              </section>
+
+              <!-- Notes -->
+              <section class="win" data-app="notes" data-title="Notes" style="left:63%;top:20%;width:31%;height:44%">
+                <header class="win-title"><span class="lights"><button class="l-close" aria-label="Close Notes">×</button><button class="l-min" aria-label="Minimize Notes">−</button><button class="l-max" aria-label="Zoom Notes">+</button></span>Notes</header>
+                <textarea class="notes-area" id="notes" aria-label="Note" spellcheck="false">Saturday
+Finish the clicker app.
+Try the new Wi-Fi stick.
+Write up the boot notes.</textarea>
+                <div class="win-foot" id="notes-status">Saved to NOTES.TXT</div>
+              </section>
+
+              <!-- Files -->
+              <section class="win" data-app="files" data-title="Files" hidden style="left:20%;top:14%;width:50%;height:58%">
+                <header class="win-title"><span class="lights"><button class="l-close" aria-label="Close Files">×</button><button class="l-min" aria-label="Minimize Files">−</button><button class="l-max" aria-label="Zoom Files">+</button></span>Files</header>
+                <div class="files-bar"><button id="files-back" disabled>Back</button><span class="files-path" id="files-path">/</span></div>
+                <div class="win-body"><ul class="files-list" id="files-list"></ul></div>
+              </section>
+
+              <!-- Settings -->
+              <section class="win" data-app="settings" data-title="Settings" hidden style="left:24%;top:12%;width:56%;height:62%">
+                <header class="win-title"><span class="lights"><button class="l-close" aria-label="Close Settings">×</button><button class="l-min" aria-label="Minimize Settings">−</button><button class="l-max" aria-label="Zoom Settings">+</button></span>Settings</header>
+                <div class="win-body settings">
+                  <div class="settings-side" role="tablist">
+                    <button role="tab" aria-selected="true" data-pane="wall">Wallpaper</button>
+                    <button role="tab" aria-selected="false" data-pane="display">Displays</button>
+                    <button role="tab" aria-selected="false" data-pane="time">Date &amp; Time</button>
+                  </div>
+                  <div class="settings-pane" data-pane="wall">
+                    <h3>Wallpaper</h3>
+                    <div class="walls" id="walls"></div>
+                  </div>
+                  <div class="settings-pane" data-pane="display" hidden>
+                    <h3>Displays</h3>
+                    <div class="setting-row"><label for="bright">Brightness</label><input class="range" id="bright" type="range" min="10" max="100" value="100"></div>
+                    <div class="setting-row"><span>Resolution</span><span>2560 × 1600</span></div>
+                    <div class="setting-row"><span>Refresh rate</span><span>60 Hz</span></div>
+                  </div>
+                  <div class="settings-pane" data-pane="time" hidden>
+                    <h3>Date &amp; Time</h3>
+                    <div class="setting-row"><span id="h24-label">24-hour clock</span><button class="switch" id="h24" role="switch" aria-checked="true" aria-labelledby="h24-label"></button></div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- App Store -->
+              <section class="win" data-app="store" data-title="App Store" hidden style="left:16%;top:13%;width:58%;height:60%">
+                <header class="win-title"><span class="lights"><button class="l-close" aria-label="Close App Store">×</button><button class="l-min" aria-label="Minimize App Store">−</button><button class="l-max" aria-label="Zoom App Store">+</button></span>App Store</header>
+                <div class="win-body" style="padding:1em 1.2em">
+                  <ul class="files-list" id="store-list" style="padding:0"></ul>
+                  <p style="margin:1em 0 0;color:var(--ink-soft)">Apps people publish appear here once they're approved. <a href="publish.html">Publish yours</a></p>
+                </div>
+              </section>
+
+              <!-- About -->
+              <section class="win" data-app="about" data-title="About Cinder" hidden style="left:33%;top:20%;width:34%;height:46%">
+                <header class="win-title"><span class="lights"><button class="l-close" aria-label="Close About Cinder">×</button><button class="l-min" aria-label="Minimize About Cinder">−</button><button class="l-max" aria-label="Zoom About Cinder">+</button></span>About Cinder</header>
+                <div class="win-body about">
+                  <img src="img/icon.png" alt="">
+                  <b>Cinder OS</b>
+                  <span>Version 0.6</span>
+                  <span>BIP API 18.5</span>
+                </div>
+              </section>
+
+              <div class="dock" id="dock">
+                <button data-open="terminal" aria-label="Terminal"><svg class="ico"><use href="#i-term"/></svg><span class="dock-tip">Terminal</span></button>
+                <button data-open="files" aria-label="Files"><svg class="ico"><use href="#i-files"/></svg><span class="dock-tip">Files</span></button>
+                <button data-open="notes" aria-label="Notes"><svg class="ico"><use href="#i-notes"/></svg><span class="dock-tip">Notes</span></button>
+                <button data-open="settings" aria-label="Settings"><svg class="ico"><use href="#i-set"/></svg><span class="dock-tip">Settings</span></button>
+                <button data-open="store" aria-label="App Store"><svg class="ico"><use href="#i-store"/></svg><span class="dock-tip">App Store</span></button>
+              </div>
+
+              <div class="spotlight" id="spotlight" hidden>
+                <input id="spot-input" type="text" placeholder="Search apps, or type a sum" autocomplete="off" aria-label="Spotlight search">
+                <ul class="spot-results" id="spot-results" role="listbox"></ul>
+              </div>
+
+              <button class="lock" id="lock" hidden aria-label="Locked. Click or press a key to sign in.">
+                <span class="lock-time" id="lock-time">10:24</span>
+                <span class="lock-date" id="lock-date">Saturday 5 December</span>
+                <span class="lock-avatar">A</span>
+                <span>Alex</span>
+                <span class="lock-hint">Click or press a key to sign in</span>
+              </button>
+              <button class="sleep" id="sleep" hidden aria-label="Asleep. Click or press a key to wake."></button>
+            </div>
+
+            <div class="boot" id="boot" aria-hidden="true">
+              <img src="img/icon.png" alt="">
+              <div class="boot-bar"><span id="bootbar"></span></div>
+            </div>
+            <div class="firmware" id="firmware" aria-hidden="true"></div>
+          </div>
+          <div class="screen-base"></div>
+        </div>
+        <div class="screen-foot"></div>
+      </div>
+    </section>
+
+    <section class="section" id="inside">
+      <div class="wrap">
+        <div class="layers-head">
+          <div>
+            <h2>Every layer is Cinder's own</h2>
+            <p class="section-intro">From the code that takes over from the firmware to the window you type in, each piece was written for Cinder. Here's the stack, top to bottom, with the size of each part.</p>
+          </div>
+          <div class="total"><b>35,500</b><span>lines of kernel C and assembly</span></div>
+        </div>
+
+        <ol class="layers">
+          <li>
+            <h3>Apps</h3>
+            <p>Each app is a <code>.bip</code> package running in ring 3 in its own address space, with preemptive 5&nbsp;ms time slices. Apps reach the system only through the BIP API, which checks every pointer they pass in.</p>
+            <div class="loc"><b>28,900</b> lines in the bundled apps<div class="loc-bar"><span style="width:100%"></span></div></div>
+          </li>
+          <li>
+            <h3>Desktop</h3>
+            <p>A window manager with a menu bar, Dock, Spotlight and Control Center. It redraws only what changed, with SIMD blending and a blurred-glass wallpaper.</p>
+            <div class="loc"><b>10,600</b> lines<div class="loc-bar"><span style="width:36.6%"></span></div></div>
+          </li>
+          <li>
+            <h3>Files and network</h3>
+            <p>A crash-safe FAT32 that survives every one of 121 simulated power cuts. IPv4, DHCP, TCP, and Wi-Fi with WPA2 and WPA3.</p>
+            <div class="loc"><b>7,300</b> lines<div class="loc-bar"><span style="width:25.3%"></span></div></div>
+          </li>
+          <li>
+            <h3>Drivers</h3>
+            <p>USB 3 with hubs, SATA, NVMe, Intel Ethernet, HD Audio, SVGA II for VMware and VirtualBox, and an ACPI interpreter for battery, lid and brightness.</p>
+            <div class="loc"><b>12,100</b> lines<div class="loc-bar"><span style="width:42%"></span></div></div>
+          </li>
+          <li>
+            <h3>Kernel</h3>
+            <p>Its own GDT, interrupts, APIC timer, page tables and multi-core start-up. If it crashes, it shows what went wrong, saves <code>CRASH.TXT</code> and restarts.</p>
+            <div class="loc"><b>4,100</b> lines<div class="loc-bar"><span style="width:14.1%"></span></div></div>
+          </li>
+          <li>
+            <h3>Boot</h3>
+            <p>A UEFI loader that reads the framebuffer and memory map, then leaves the firmware behind. A legacy BIOS path enters the same 64-bit kernel.</p>
+            <div class="loc"><b>1,400</b> lines<div class="loc-bar"><span style="width:4.8%"></span></div></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section band" id="make">
+      <div class="wrap">
+        <h2>Your first window app is 40 lines of C</h2>
+        <p class="section-intro">Open a window, draw, wait for events. That's the whole shape of a Cinder app. Build it with BIP Maker on Windows, or with the C compiler inside Cinder.</p>
+        <div class="make">
+<pre class="code"><span class="kw">#include</span> <span class="s">"bip.h"</span>
+
+<span class="kw">static const</span> BipApi *api;
+<span class="kw">static int</span> clicks, best;
+
+<span class="kw">static void</span> <span class="fn">draw</span>(<span class="kw">void</span>)
+{
+    api-&gt;fill(0, 0, 360, 220, 0xf3f6ff);
+    api-&gt;text(40, 24, 0x1c2340, BIP_FONT_UI, <span class="s">"Clicks"</span>);
+    api-&gt;text(40, 50, 0x3e48a6, BIP_FONT_BODY, number(clicks));
+    api-&gt;text(200, 24, 0x5e6787, BIP_FONT_SMALL, <span class="s">"Best"</span>);
+    api-&gt;text(200, 44, 0x5e6787, BIP_FONT_UI, number(best));
+    api-&gt;round_rect(40, 110, 180, 48, 12, 0x4654c8);
+    api-&gt;text(86, 123, 0xffffff, BIP_FONT_UI, <span class="s">"Click me"</span>);
+    api-&gt;present();
+}
+
+<span class="kw">int</span> <span class="fn">bip_main</span>(<span class="kw">const</span> BipApi *cinder)
+{
+    api = cinder;
+    <span class="kw">if</span> (api-&gt;version &lt; 2) <span class="kw">return</span> 1;
+    api-&gt;window_open(<span class="s">"Clicker"</span>, 360, 220);
+    load_best();
+    draw();
+
+    BipEvent e;
+    <span class="kw">while</span> (api-&gt;wait_event(&amp;e)) {   <span class="c">/* 0 = window closed */</span>
+        <span class="kw">if</span> (on_button(e) || is_space(e)) {
+            <span class="kw">if</span> (++clicks &gt; best) best = clicks;
+            draw();
+        }
+    }
+    save_best();                    <span class="c">/* to /CLICKER.TXT */</span>
+    <span class="kw">return</span> 0;
+}</pre>
+          <div class="make-run">
+            <div class="demo-wall">
+              <div class="demo-win" id="demo">
+                <header class="win-title"><span class="lights"><button tabindex="-1" aria-hidden="true"></button><button tabindex="-1" aria-hidden="true"></button><button tabindex="-1" aria-hidden="true"></button></span>Clicker</header>
+                <div class="demo-body">
+                  <span class="lbl">Clicks</span><span class="lbl small">Best</span>
+                  <span class="num" id="demo-clicks" aria-live="polite">0</span><span class="num best" id="demo-best">0</span>
+                  <button class="demo-btn" id="demo-btn">Click me</button>
+                  <small>Space also counts. Close the window to quit.</small>
+                </div>
+              </div>
+            </div>
+            <p>This is the app from the guide, running here so you can try it. The full version, with the number helpers and saving, is in <a href="docs.html#window-app">the docs</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="apps">
+      <div class="wrap">
+        <h2>Ready to use when it starts</h2>
+        <p class="section-intro">Cinder comes with the apps you reach for every day. Your notes, events and settings are saved to the USB stick or the disk Cinder is installed on.</p>
+        <ul class="apps">
+          <li><b>Browser</b><span>HTTPS, CSS, JavaScript and video</span></li>
+          <li><b>Files</b><span>Browse and manage your disks</span></li>
+          <li><b>Terminal</b><span>Commands and console programs</span></li>
+          <li><b>Notes</b><span>Saves as you type</span></li>
+          <li><b>Code Editor</b><span>C highlighting and line numbers</span></li>
+          <li><b>App Store</b><span>The C compiler and community apps</span></li>
+          <li><b>Music Player</b><span>MP3, FLAC, Ogg, Opus and WAV</span></li>
+          <li><b>Ember Beats</b><span>Drum and synth patterns</span></li>
+          <li><b>Paint</b><span>Draw and save BMP images</span></li>
+          <li><b>Calendar</b><span>Dates and saved events</span></li>
+          <li><b>Tasks</b><span>A simple to-do list</span></li>
+          <li><b>Clock</b><span>Stopwatch and countdown</span></li>
+          <li><b>Calculator</b><span>Keypad or keyboard</span></li>
+          <li><b>Image Viewer</b><span>PNG, JPEG and BMP</span></li>
+          <li><b>Games</b><span>Snake and Tic-tac-toe</span></li>
+          <li><b>Settings</b><span>Wi-Fi, displays and wallpaper</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section band" id="status">
+      <div class="wrap">
+        <h2>Where things stand</h2>
+        <p class="section-intro">Cinder is a young system, tested mostly in virtual machines. Here's an honest account of what works and what's still missing.</p>
+        <div class="status">
+          <div class="done">
+            <h3>Works</h3>
+            <ul>
+              <li>Apps isolated in user mode</li>
+              <li>NVMe and SATA install</li>
+              <li>USB storage hot-plugging</li>
+              <li>Resolutions up to 4K</li>
+              <li>HTTPS in the Browser</li>
+              <li>DOOM, single player</li>
+            </ul>
+          </div>
+          <div class="partial">
+            <h3>Partly there</h3>
+            <ul>
+              <li>Multi-core on real hardware</li>
+              <li>Wi-Fi on the RTL8852AU stick</li>
+              <li>GPU acceleration on real cards</li>
+              <li>Laptop battery and backlight</li>
+              <li>Per-user file permissions</li>
+            </ul>
+          </div>
+          <div class="todo">
+            <h3>Not yet</h3>
+            <ul>
+              <li>Suspend to RAM</li>
+              <li>Disk encryption</li>
+              <li>Signed updates and Secure Boot</li>
+              <li>TLS 1.3 and IPv6</li>
+              <li>Touchpad drivers</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="try">
+      <div class="wrap">
+        <h2>Try it in a virtual machine</h2>
+        <p class="section-intro">The quickest way to see the real thing is VirtualBox. Download the ISO, or build it yourself from source.</p>
+        <ol class="steps">
+          <li>
+            <h3>Download</h3>
+            <p>Get <code>CinderOS.iso</code> from the <a href="download.html">download page</a>.</p>
+          </li>
+          <li>
+            <h3>Make a VM</h3>
+            <p>Choose Other/Unknown (64-bit), turn on UEFI, leave Secure Boot off. 256 MiB of memory is enough.</p>
+          </li>
+          <li>
+            <h3>Boot</h3>
+            <p>Mount the ISO as the optical drive and start the VM. Type a name to create your account.</p>
+          </li>
+        </ol>
+        <p style="margin-top:2.5rem"><a href="docs.html#start">Read the full guide, including booting a real PC from USB</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <span>Version 0.6, BIP API 18.5</span>
+      <a href="download.html">Download</a>
+      <a href="publish.html">Publish an app</a>
+      <a href="docs.html">Documentation</a>
+    </div>
+  </footer>
+
+  <script src="desktop.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
