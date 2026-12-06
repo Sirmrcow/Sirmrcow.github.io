@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinder OS releases</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin { max-width: 760px; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    .field > label { font-weight: 600; font-size: 14px; }
+    .field input[type="text"], .field input[type="password"], .field select {
+      font: inherit; padding: 9px 11px; border: 1px solid #c9ced9; border-radius: 8px; background: #fff;
+    }
+    .row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 620px) { .row { grid-template-columns: 1fr; } }
+    .checks { display: grid; gap: 8px; margin: 4px 0 18px; font-size: 14px; }
+    .log { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: #10141b; color: #d7dee9;
+           border-radius: 10px; padding: 14px; min-height: 90px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .log .ok { color: #6ee7a8; }
+    .log .bad { color: #ff8f7a; }
+    .state { font-size: 13px; color: #5c6178; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="sitebar">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <nav aria-label="Site">
+        <a href="index.html">Home</a>
+        <a href="download.html">Download</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap admin">
+        <h1>Publish a Cinder release</h1>
+        <p class="page-lede">Build on this PC, sign it, then upload here. The files go into the
+          repository, GitHub makes the release, and every Cinder machine reads the latest one.</p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap admin">
+        <div class="note">
+          <p><b>This page has no server.</b> It talks to GitHub's API from your browser with a token
+            you paste once; the token stays on this computer, and without it the page can do nothing,
+            even for someone else who opens it.</p>
+        </div>
+
+        <div class="field">
+          <label for="token">GitHub token</label>
+          <input id="token" type="password" autocomplete="off" spellcheck="false"
+                 placeholder="github_pat_… (fine-grained: Contents and Actions, read and write)">
+          <div class="checks">
+            <label><input id="remember" type="checkbox"> Keep the token in this browser</label>
+          </div>
+          <div class="state" id="tokenState">No token entered.</div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="owner">Owner</label>
+            <input id="owner" type="text" value="Sirmrcow" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="repo">Repository</label>
+            <input id="repo" type="text" value="CinderOS" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="tag">Tag</label>
+            <input id="tag" type="text" placeholder="v0.64.1" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="channel">Channel</label>
+            <select id="channel">
+              <option value="stable">stable</option>
+              <option value="beta">beta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notes">Release notes</label>
+          <input id="notes" type="text" placeholder="What changed in this build">
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="image">Kernel image (Cinder.efi)</label>
+            <input id="image" type="file" accept=".efi">
+          </div>
+          <div class="field">
+            <label for="manifest">Manifest (CinderOS.json)</label>
+            <input id="manifest" type="file" accept=".json,application/json">
+          </div>
+        </div>
+
+        <div class="hero-actions" style="margin-bottom:18px">
+          <button class="btn btn-primary" id="publish" type="button">Publish release</button>
+          <button class="btn btn-quiet" id="forget" type="button">Forget token</button>
+        </div>
+
+        <div class="log" id="log" role="status" aria-live="polite">Ready.</div>
+
+        <p class="fine" style="margin-top:16px">
+          The manifest is checked against the image before anything is sent: same SHA-256, same size,
+          a signature present. Make the token fine-grained, limited to this one repository, with
+          <b>Contents: Read and write</b> and <b>Actions: Read and write</b>. Do not use a classic
+          token with broad scopes here.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>Cinder OS · <a href="https://github.com/Sirmrcow/CinderOS">GitHub</a></p>
+    </div>
+  </footer>
+
+  <script>
+  'use strict';
+
+  const API = 'https://api.github.com';
+  const STORE = 'cinder-admin-token';
+  const BRANCH = 'main';
+  const WORKFLOW = 'release.yml';
+
+  const $ = (id) => document.getElementById(id);
+  const log = $('log');
+
+  function say(text, kind) {
+    const line = document.createElement('div');
+    if (kind) { line.className = kind; }
+    line.textContent = text;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function token() { return $('token').value.trim(); }
+
+  function restore() {
+    let stored = '';
+    try { stored = localStorage.getItem(STORE) || ''; } catch (_) { stored = ''; }
+    if (stored) {
+      $('token').value = stored;
+      $('remember').checked = true;
+      $('tokenState').textContent = 'Token loaded from this browser.';
+    }
+  }
+
+  function forget() {
+    $('token').value = '';
+    $('remember').checked = false;
+    try { localStorage.removeItem(STORE); } catch (_) { /* storage blocked */ }
+    $('tokenState').textContent = 'Token forgotten.';
+  }
+
+  $('forget').addEventListener('click', forget);
+
+  $('remember').addEventListener('change', () => {
+    if (!$('remember').checked) { forget(); }
+    else if (token()) {
+      try { localStorage.setItem(STORE, token()); } catch (_) { /* storage blocked */ }
+      $('tokenState').textContent = 'Token kept in this browser.';
+    }
+  });
+
+  $('token').addEventListener('change', () => {
+    $('tokenState').textContent = token() ? 'Token entered.' : 'No token entered.';
+    if (token() && $('remember').checked) {
+      try { localStorage.setItem(STORE, token()); } catch (_) { /* storage blocked */ }
+    }
+  });
+
+  function headers(extra) {
+    return Object.assign({
+      Authorization: 'Bearer ' + token(),
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    }, extra || {});
+  }
+
+  async function call(url, options) {
+    const response = await fetch(url, options);
+    const text = await response.text();
+    let body = null;
+    try { body = text ? JSON.parse(text) : null; } catch (_) { body = null; }
+    if (!response.ok) {
+      const reason = body && body.message ? body.message : (text || response.statusText);
+      throw new Error(response.status + ': ' + reason);
+    }
+    return body;
+  }
+
+  async function sha256Hex(bytes) {
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function base64(bytes) {
+    let text = '';
+    const step = 0x8000;
+    for (let at = 0; at < bytes.length; at += step) {
+      text += String.fromCharCode.apply(null, bytes.subarray(at, at + step));
+    }
+    return btoa(text);
+  }
+
+  function path(...parts) {
+    return parts.map((part) => encodeURIComponent(part)).join('/');
+  }
+
+  async function putBytes(owner, repo, filePath, bytes, message) {
+    const url = API + '/repos/' + owner + '/' + repo + '/contents/' + filePath;
+    let sha;
+    const head = await fetch(url, { headers: headers() });
+    if (head.ok) {
+      const existing = await head.json();
+      sha = existing.sha;
+    } else if (head.status !== 404) {
+      throw new Error('Could not read ' + filePath + ': ' + head.status);
+    }
+    const body = { message: message, content: base64(bytes), branch: BRANCH };
+    if (sha) { body.sha = sha; }
+    await call(url, { method: 'PUT', headers: headers({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) });
+  }
+
+  function putFile(owner, repo, filePath, content, message) {
+    return putBytes(owner, repo, filePath, new TextEncoder().encode(content), message);
+  }
+
+  async function publish() {
+    log.textContent = '';
+    $('publish').disabled = true;
+    try {
+      if (!token()) { throw new Error('Enter a GitHub token first.'); }
+      const owner = $('owner').value.trim();
+      const repo = $('repo').value.trim();
+      if (!owner || !repo) { throw new Error('Owner and repository are required.'); }
+
+      const imageFile = $('image').files[0];
+      const manifestFile = $('manifest').files[0];
+      if (!imageFile) { throw new Error('Choose Cinder.efi first.'); }
+      if (!manifestFile) { throw new Error('Choose CinderOS.json first.'); }
+
+      const bytes = new Uint8Array(await imageFile.arrayBuffer());
+      let manifest;
+      try { manifest = JSON.parse(await manifestFile.text()); }
+      catch (_) { throw new Error('CinderOS.json is not valid JSON.'); }
+
+      const digest = await sha256Hex(bytes);
+      if (manifest.sha256 !== digest) {
+        throw new Error('The manifest does not match this image (SHA-256 differs). Build and sign them together.');
+      }
+      if (Number(manifest.size) !== bytes.length) {
+        throw new Error('The manifest says ' + manifest.size + ' bytes but the image is ' + bytes.length + '.');
+      }
+      if (!manifest.signature) { throw new Error('The manifest has no signature.'); }
+      say('Image matches the manifest: sha256 ' + digest.slice(0, 16) + '…', 'ok');
+
+      const tag = $('tag').value.trim() || ('v' + (manifest.version || '0.0'));
+      $('tag').value = tag;
+      const folder = ['releases', tag];
+
+      say('Uploading Cinder.efi (' + Math.round(bytes.length / 1024) + ' KB)…');
+      await putBytes(owner, repo, path(...folder, 'Cinder.efi'), bytes, 'Release ' + tag + ': the kernel image');
+      say('Cinder.efi committed.', 'ok');
+
+      say('Uploading CinderOS.json…');
+      await putFile(owner, repo, path(...folder, 'CinderOS.json'),
+                    JSON.stringify(manifest, null, 2) + '\n', 'Release ' + tag + ': the manifest');
+      say('CinderOS.json committed.', 'ok');
+
+      const notes = $('notes').value.trim();
+      if (notes) {
+        await putFile(owner, repo, path(...folder, 'NOTES.md'), notes + '\n', 'Release ' + tag + ': the notes');
+        say('Notes committed.', 'ok');
+      }
+
+      say('Starting the release workflow…');
+      await call(API + '/repos/' + owner + '/' + repo + '/actions/workflows/' + WORKFLOW + '/dispatches', {
+        method: 'POST',
+        headers: headers({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ ref: BRANCH, inputs: { tag: tag } })
+      });
+      say('Workflow started. The release appears under Releases in a few seconds.', 'ok');
+      say('Open ' + location.origin + ' → GitHub → Actions to watch it.');
+    } catch (error) {
+      say(String(error && error.message ? error.message : error), 'bad');
+    } finally {
+      $('publish').disabled = false;
+    }
+  }
+
+  $('publish').addEventListener('click', publish);
+  restore();
+  </script>
+</body>
+</html>
