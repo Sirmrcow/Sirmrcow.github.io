@@ -1421,6 +1421,9 @@ pre.code .fn { color: #ffd2bd; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 3rem 4rem;
 }
+.two-col > * {
+  min-width: 0;
+}
 .two-col h2 {
   font-size: var(--t-lg);
 }
@@ -1714,20 +1717,24 @@ kbd {
   font-size: 0.8em;
   line-height: 1.5;
 }
-.doc table {
+.doc table,
+.table {
   width: 100%;
   border-collapse: collapse;
   margin: 1rem 0 1.5rem;
   font-size: 0.95rem;
 }
 .doc th,
-.doc td {
+.doc td,
+.table th,
+.table td {
   text-align: left;
   padding: 0.6rem 0.75rem 0.6rem 0;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
-.doc th {
+.doc th,
+.table th {
   font-weight: 600;
   color: var(--ink);
 }
@@ -1799,7 +1806,8 @@ kbd {
   .total {
     text-align: left;
   }
-  .doc table {
+  .doc table,
+  .table {
     display: block;
     overflow-x: auto;
   }

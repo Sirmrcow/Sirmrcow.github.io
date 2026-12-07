@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driver files for Cinder OS</title>
+  <meta name="description" content="Download the Wi-Fi and NVIDIA firmware files Cinder's installable drivers need, and copy them to your Cinder USB stick.">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="sitebar">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <nav aria-label="Site">
+        <a href="index.html">Home</a>
+        <a href="download.html">Download</a>
+        <a href="drivers.html" aria-current="page">Drivers</a>
+        <a class="hide-sm" href="publish.html">Publish an app</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <h1>Driver files</h1>
+        <p class="page-lede">Cinder includes its drivers. Two kinds of hardware also need a firmware file before their driver can start. Download it here and copy it to your Cinder stick.</p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap">
+        <h2>What to download</h2>
+        <p class="section-intro">Copy the extracted files to these places on the FAT32 USB stick or Cinder disk you start Cinder from.</p>
+        <table class="table">
+          <thead><tr><th>Hardware</th><th>Files</th><th>Where they go</th></tr></thead>
+          <tbody>
+            <tr><td>Realtek RTL8852AU USB Wi-Fi adapter</td><td><code>8852A.BIN</code></td><td><code>System/8852A.BIN</code></td></tr>
+            <tr><td>NVIDIA GeForce RTX 50 card</td><td><code>FMC.BIN</code>, <code>BOOTLDR.BIN</code>, <code>GSP.BIN</code></td><td>The <code>NVIDIA</code> folder in the top of the stick</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section tight band">
+      <div class="wrap">
+        <h2>Download</h2>
+        <ul class="dl-list">
+          <li class="dl-main">
+            <div>
+              <h3>8852A.BIN</h3>
+              <p>Realtek firmware for the RTL8852AU USB Wi-Fi adapter, such as the TP-Link Archer T3U Plus. Cinder reads it as <code>System/8852A.BIN</code>.</p>
+              <p class="dl-meta"><span>BIN file, 1.9 MB</span><span><a href="docs.html#drivers">Wi-Fi driver notes</a></span></p>
+            </div>
+            <a class="btn btn-primary" href="drivers/8852A.BIN" download>Download Wi-Fi firmware</a>
+          </li>
+          <li>
+            <div>
+              <h3>NVIDIA-Firmware.zip</h3>
+              <p>NVIDIA's GSP firmware for GeForce RTX 50 (GB20x) cards. The zip holds <code>FMC.BIN</code>, <code>BOOTLDR.BIN</code> and <code>GSP.BIN</code>; unzip them into the <code>NVIDIA</code> folder in the top of the stick.</p>
+              <p class="dl-meta"><span>Zip file, 52 MB</span><span><a href="docs.html#drivers">GPU driver notes</a></span></p>
+            </div>
+            <a class="btn btn-quiet" href="drivers/NVIDIA-Firmware.zip" download>Download NVIDIA firmware</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap">
+        <h2>Install the driver</h2>
+        <ol class="steps">
+          <li>Copy the files to the stick as the table above says. Make the <code>NVIDIA</code> folder if it isn't there.</li>
+          <li>Start Cinder and open <b>Drivers</b>.</li>
+          <li>Find the adapter or card in the list and choose <b>Install</b>. The driver starts straight away and again at every boot.</li>
+        </ol>
+        <p>The Drivers app also lists the drivers that are already part of Cinder: USB 3, SATA, NVMe and Intel Ethernet are built in, and the SVGA II and NVIDIA drivers are installed from the app. Those don't need a download from this page.</p>
+        <div class="note" style="max-width:72ch">
+          <p>The Wi-Fi and NVIDIA drivers are works in progress. Only the adapter chip and graphics family above are supported so far. If a driver does not start, the Drivers app says so and Cinder writes the reason to the serial log.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight band">
+      <div class="wrap">
+        <div class="two-col">
+          <div>
+            <h2>Where the files come from</h2>
+            <p>The Wi-Fi file is Realtek's firmware for the RTL8852A, published in the Linux kernel firmware collection. The NVIDIA files come from NVIDIA's graphics driver for RTX 50 cards. The files here are unchanged.</p>
+            <p><a href="https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/rtw89/rtw8852a_fw-1.bin">Realtek firmware upstream</a><br><a href="https://www.nvidia.com/Download/index.aspx">NVIDIA driver downloads</a></p>
+          </div>
+          <div>
+            <h2>Check your download</h2>
+            <p class="section-intro" style="margin-bottom:1rem">Compare the SHA-256 of each file after downloading:</p>
+            <pre class="code">Get-FileHash .\8852A.BIN -Algorithm SHA256</pre>
+            <pre class="code" style="white-space:pre-wrap;overflow-wrap:anywhere">fdb5513cf7372440d7980a61aa4b753b192b056734a978458ae4a4ef7f4b2c1e  8852A.BIN
+a6f95de60c74f197ddce1826dded806a00c3fa4da24e6f9b8d39c183decd4e62  NVIDIA-Firmware.zip</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
+      <span>Version 0.64, BIP API 19.0</span>
+      <a href="drivers.html">Drivers</a>
+      <a href="publish.html">Publish an app</a>
+      <a href="docs.html">Documentation</a>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

@@ -17,6 +17,7 @@
       <nav aria-label="Site">
         <a href="index.html">Home</a>
         <a href="download.html" aria-current="page">Download</a>
+        <a href="drivers.html">Drivers</a>
         <a class="hide-sm" href="publish.html">Publish an app</a>
         <a href="docs.html">Docs</a>
       </nav>
@@ -63,6 +64,22 @@
         </ul>
         <div class="note warn" style="max-width:72ch">
           <p>Cinder isn't signed yet, so Secure Boot must be off to start it on a real PC. If your PC uses BitLocker, make sure you have the recovery key before you change firmware settings.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap">
+        <div class="two-col">
+          <div>
+            <h2>Driver files</h2>
+            <p class="section-intro">A Realtek RTL8852AU Wi-Fi adapter or an NVIDIA GeForce RTX 50 card also needs a firmware file before Cinder's driver can start.</p>
+          </div>
+          <div>
+            <p><b>Wi-Fi:</b> <a href="drivers/8852A.BIN" download>8852A.BIN</a>, 1.9 MB. Goes in <code>System/</code>.</p>
+            <p><b>NVIDIA:</b> <a href="drivers/NVIDIA-Firmware.zip" download>NVIDIA-Firmware.zip</a>, 52 MB. Unzip into <code>NVIDIA/</code>.</p>
+            <p style="margin-top:1.4rem"><a class="btn btn-quiet" href="drivers.html">Driver files and instructions</a></p>
+          </div>
         </div>
       </div>
     </section>

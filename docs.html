@@ -17,6 +17,7 @@
       <nav aria-label="Site">
         <a href="index.html">Home</a>
         <a href="download.html">Download</a>
+        <a href="drivers.html">Drivers</a>
         <a class="hide-sm" href="publish.html">Publish an app</a>
         <a href="docs.html" aria-current="page">Docs</a>
       </nav>
@@ -180,7 +181,7 @@
           <li><b>Spotlight.</b> Finds apps and actions such as Wi-Fi or Restart. It also does sums: type <code>(2+3)*1.5</code> and press <kbd>Enter</kbd> to copy the answer.</li>
           <li><b>Control Center.</b> The switches icon beside the clock: Wi-Fi, brightness, wallpapers and the 24-hour clock.</li>
           <li><b>Windows.</b> Drag by the title bar, double-click it to zoom. Red closes, yellow minimizes, green maximizes.</li>
-          <li><b>Settings.</b> Wi-Fi, General, Software Update (install a signed release, or go back to the previous one), Displays (brightness, resolution up to 4K and refresh rate), Wallpaper, Date &amp; Time and Password.</li>
+          <li><b>Settings.</b> Wi-Fi, General, Software Update (check for and download the latest signed release, install it, or go back to the previous one), Displays (brightness, resolution up to 4K and refresh rate), Wallpaper, Date &amp; Time and Password.</li>
         </ul>
       </section>
 
@@ -217,7 +218,7 @@
             <tr><td><code>install</code></td><td>Install Cinder on a disk</td></tr>
             <tr><td><code>crash</code></td><td>Show the last crash report</td></tr>
             <tr><td><code>profile N</code></td><td>Measure where time goes for N seconds; the report goes to the serial log</td></tr>
-            <tr><td><code>compositor</code></td><td>List the windows' images in memory, how often they were drawn, and whether the processor or the graphics card combines them</td></tr>
+            <tr><td><code>compositor</code></td><td>List the windows' images in memory, how often they were drawn, and whether the processor or the graphics card combines them; <code>compositor gpu</code> or <code>compositor cpu</code> switches between them</td></tr>
             <tr><td><code>about</code>, <code>clear</code></td><td>Show system information, clear the screen</td></tr>
           </tbody>
         </table>
@@ -250,6 +251,7 @@
           <li><b>No driver yet.</b> Cinder can't use this part.</li>
         </ul>
         <p>Installable drivers so far are <b>SVGA II graphics</b> for VMware and VirtualBox, which draws the pointer and moves dragged windows in hardware, and an <b>NVIDIA driver</b> for GeForce RTX 50 cards that is still in progress.</p>
+        <p>The RTL8852AU Wi-Fi adapter and the NVIDIA driver need firmware files on the stick. Download them from the <a href="drivers.html">driver files page</a>: <code>8852A.BIN</code> goes in <code>System/</code>, and <code>FMC.BIN</code>, <code>BOOTLDR.BIN</code> and <code>GSP.BIN</code> go in <code>NVIDIA/</code>. Then choose <b>Install</b> in the Drivers app.</p>
       </section>
 
       <!-- ============ Make apps ============ -->
