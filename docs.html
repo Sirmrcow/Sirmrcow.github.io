@@ -181,6 +181,7 @@
           <li><b>Spotlight.</b> Finds apps and actions such as Wi-Fi or Restart. It also does sums: type <code>(2+3)*1.5</code> and press <kbd>Enter</kbd> to copy the answer.</li>
           <li><b>Control Center.</b> The switches icon beside the clock: Wi-Fi, brightness, wallpapers and the 24-hour clock.</li>
           <li><b>Notifications.</b> The bell beside the clock opens the notification center: toasts from apps and Cinder, an unread dot, dismiss each one or <b>Clear all</b>.</li>
+          <li><b>Drag and drop.</b> Drag a file icon or a Files row onto a folder, the desktop, the dock or another app's window. The target is outlined and Escape cancels.</li>
           <li><b>Windows.</b> Drag by the title bar, double-click it to zoom. Red closes, yellow minimizes, green maximizes.</li>
           <li><b>Settings.</b> Wi-Fi, General, Software Update (check for and download the latest signed release, install it, or go back to the previous one), Displays (brightness, resolution up to 4K and refresh rate), Wallpaper, Date &amp; Time and Password.</li>
         </ul>
@@ -409,7 +410,7 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
 
       <section>
         <h2 id="api-versions">API versions</h2>
-        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 19.2. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
+        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 19.3. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
         <table>
           <thead><tr><th>Version</th><th>Added</th></tr></thead>
           <tbody>
@@ -422,6 +423,7 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
             <tr><td>15</td><td>Changing window options at run time</td></tr>
             <tr><td>19</td><td>Threads, shared memory, pipes and child processes</td></tr>
             <tr><td>19.2</td><td>App notifications</td></tr>
+            <tr><td>19.3</td><td>Dragging files between the desktop, Files and apps</td></tr>
           </tbody>
         </table>
         <p>Apps reach the network through the API with UDP and outbound TCP sockets. Sockets belong to the app and close when it exits.</p>
@@ -495,7 +497,7 @@ python tools/fsck.py disk.img --extract <span class="s">"/Desktop/My Notes.txt"<
   <footer class="footer">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
-      <span>Version 0.64, BIP API 19.2</span>
+      <span>Version 0.64, BIP API 19.3</span>
       <a href="index.html">Home</a>
       <a href="download.html">Download</a>
       <a href="publish.html">Publish an app</a>
