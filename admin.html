@@ -43,7 +43,7 @@
       <div class="wrap admin">
         <h1>Publish a Cinder release</h1>
         <p class="page-lede">Build on this PC, sign it, then upload here. The files go into the
-          repository, GitHub makes the release, and every Cinder machine reads the latest one.</p>
+          public releases repository, and every Cinder machine reads the latest one.</p>
       </div>
     </section>
 
@@ -58,7 +58,7 @@
         <div class="field">
           <label for="token">GitHub token</label>
           <input id="token" type="password" autocomplete="off" spellcheck="false"
-                 placeholder="github_pat_… (fine-grained: Contents and Actions, read and write)">
+                 placeholder="github_pat_… (fine-grained: Contents, read and write)">
           <div class="checks">
             <label><input id="remember" type="checkbox"> Keep the token in this browser</label>
           </div>
@@ -72,7 +72,7 @@
           </div>
           <div class="field">
             <label for="repo">Repository</label>
-            <input id="repo" type="text" value="CinderOS" spellcheck="false">
+            <input id="repo" type="text" value="CinderOS-releases" spellcheck="false">
           </div>
         </div>
 
@@ -115,9 +115,9 @@
 
         <p class="fine" style="margin-top:16px">
           The manifest is checked against the image before anything is sent: same SHA-256, same size,
-          a signature present. Make the token fine-grained, limited to this one repository, with
-          <b>Contents: Read and write</b> and <b>Actions: Read and write</b>. Do not use a classic
-          token with broad scopes here.
+          a signature present. Make the token fine-grained, limited to the public releases
+          repository, with <b>Contents: Read and write</b>. Do not use a classic token with broad
+          scopes here.
         </p>
       </div>
     </section>
@@ -135,7 +135,6 @@
   const API = 'https://api.github.com';
   const STORE = 'cinder-admin-token';
   const BRANCH = 'main';
-  const WORKFLOW = 'release.yml';
 
   const $ = (id) => document.getElementById(id);
   const log = $('log');
@@ -272,31 +271,29 @@
 
       const tag = $('tag').value.trim() || ('v' + (manifest.version || '0.0'));
       $('tag').value = tag;
-      const folder = ['releases', tag];
+      const folder = ['updates', tag];
+      const latest = ['updates', 'latest'];
+      const manifestText = JSON.stringify(manifest, null, 2) + '\n';
 
       say('Uploading Cinder.efi (' + Math.round(bytes.length / 1024) + ' KB)…');
-      await putBytes(owner, repo, path(...folder, 'Cinder.efi'), bytes, 'Release ' + tag + ': the kernel image');
+      await putBytes(owner, repo, path(...folder, 'Cinder.efi'), bytes, 'Update ' + tag + ': the kernel image');
       say('Cinder.efi committed.', 'ok');
 
       say('Uploading CinderOS.json…');
-      await putFile(owner, repo, path(...folder, 'CinderOS.json'),
-                    JSON.stringify(manifest, null, 2) + '\n', 'Release ' + tag + ': the manifest');
+      await putFile(owner, repo, path(...folder, 'CinderOS.json'), manifestText, 'Update ' + tag + ': the manifest');
       say('CinderOS.json committed.', 'ok');
 
       const notes = $('notes').value.trim();
       if (notes) {
-        await putFile(owner, repo, path(...folder, 'NOTES.md'), notes + '\n', 'Release ' + tag + ': the notes');
+        await putFile(owner, repo, path(...folder, 'NOTES.md'), notes + '\n', 'Update ' + tag + ': the notes');
         say('Notes committed.', 'ok');
       }
 
-      say('Starting the release workflow…');
-      await call(API + '/repos/' + owner + '/' + repo + '/actions/workflows/' + WORKFLOW + '/dispatches', {
-        method: 'POST',
-        headers: headers({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ ref: BRANCH, inputs: { tag: tag } })
-      });
-      say('Workflow started. The release appears under Releases in a few seconds.', 'ok');
-      say('Open ' + location.origin + ' → GitHub → Actions to watch it.');
+      say('Pointing every machine at this release…');
+      await putBytes(owner, repo, path(...latest, 'Cinder.efi'), bytes, 'Update ' + tag + ': the latest kernel');
+      await putFile(owner, repo, path(...latest, 'CinderOS.json'), manifestText, 'Update ' + tag + ': the latest manifest');
+      say('updates/latest now offers ' + tag + ' (' + (manifest.version || '?') + ').', 'ok');
+      say('Cinder machines see it under Settings > Software Update > Check. GitHub may cache the files for a few minutes.');
     } catch (error) {
       say(String(error && error.message ? error.message : error), 'bad');
     } finally {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cinder OS</title>
-  <meta name="description" content="Cinder is a small x86-64 operating system written from scratch in C. It boots from UEFI or BIOS and runs its own kernel, drivers, desktop and apps.">
+  <meta name="description" content="Cinder is a small x86-64 operating system written from scratch in C. It boots from UEFI and runs its own kernel, drivers, desktop and apps.">
   <link rel="icon" href="img/favicon.png">
   <link rel="preload" href="fonts/Cantarell-VF.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -162,7 +162,7 @@ Write up the boot notes.</textarea>
                   <img src="img/icon.png" alt="">
                   <b>Cinder OS</b>
                   <span>Version 0.64</span>
-                  <span>BIP API 19.3</span>
+                  <span>BIP API 20.0</span>
                 </div>
               </section>
 
@@ -219,7 +219,7 @@ Write up the boot notes.</textarea>
           </li>
           <li>
             <h3>Desktop</h3>
-            <p>A window manager with a menu bar, Dock, Spotlight, Control Center, a notification center and drag and drop between files and apps. Every window has its own image that the compositor combines into each frame, so windows move and uncover without redrawing; it redraws only what changed, with SIMD blending and a blurred-glass wallpaper, and draws text in any language from about 120,000 characters.</p>
+            <p>A window manager with a menu bar, Dock, Spotlight, Control Center, a notification center and drag and drop between files and apps. Every window, and the Dock and each panel, has its own image that the compositor combines into each frame, so windows move, uncover and fade without being redrawn; it redraws only what changed, with SIMD blending and a blurred-glass wallpaper, and draws text in any language from about 120,000 characters.</p>
             <div class="loc"><b>10,600</b> lines<div class="loc-bar"><span style="width:36.6%"></span></div></div>
           </li>
           <li>
@@ -239,7 +239,7 @@ Write up the boot notes.</textarea>
           </li>
           <li>
             <h3>Boot</h3>
-            <p>A UEFI loader that reads the framebuffer and memory map, then leaves the firmware behind. A legacy BIOS path enters the same 64-bit kernel.</p>
+            <p>A UEFI loader that reads the framebuffer and memory map, then leaves the firmware behind.</p>
             <div class="loc"><b>1,400</b> lines<div class="loc-bar"><span style="width:4.8%"></span></div></div>
           </li>
         </ol>
@@ -324,6 +324,7 @@ Write up the boot notes.</textarea>
           <li><b>Calculator</b><span>Keypad or keyboard</span></li>
           <li><b>Image Viewer</b><span>PNG, JPEG and BMP</span></li>
           <li><b>Games</b><span>Snake and Tic-tac-toe</span></li>
+          <li><b>Starfall</b><span>A Cinder Gfx asteroid run</span></li>
           <li><b>Settings</b><span>Updates, Wi-Fi, displays and wallpaper</span></li>
         </ul>
       </div>
@@ -344,6 +345,7 @@ Write up the boot notes.</textarea>
               <li>HTTPS in the Browser</li>
               <li>DOOM, single player</li>
               <li>Unicode text in every script</li>
+              <li>Cinder Gfx, a low-level 3D drawing API</li>
             </ul>
           </div>
           <div class="partial">
@@ -396,7 +398,7 @@ Write up the boot notes.</textarea>
   <footer class="footer">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
-      <span>Version 0.64, BIP API 19.3</span>
+      <span>Version 0.64, BIP API 20.0</span>
       <a href="download.html">Download</a>
       <a href="publish.html">Publish an app</a>
       <a href="docs.html">Documentation</a>

@@ -40,7 +40,7 @@
           <li class="dl-main">
             <div>
               <h3>CinderOS.iso</h3>
-              <p>For VirtualBox and VMware. Boots with UEFI or legacy BIOS. Mount it as the virtual optical drive.</p>
+              <p>For VirtualBox and VMware. Boots with UEFI. Mount it as the virtual optical drive.</p>
               <p class="dl-meta"><span data-size="CinderOS.iso">ISO image</span><span><a href="docs.html#vm">How to boot it</a></span></p>
             </div>
             <a class="btn btn-primary" href="https://github.com/Sirmrcow/CinderOS-releases/releases/latest/download/CinderOS.iso">Download ISO</a>
@@ -56,8 +56,8 @@
           <li>
             <div>
               <h3>cinder.img</h3>
-              <p>A whole disk image with a GPT, a FAT32 partition and BIOS boot code. Write it to a USB stick for older PCs without UEFI, or convert it to a VirtualBox disk.</p>
-              <p class="dl-meta"><span data-size="cinder.img">Disk image</span><span><a href="docs.html#legacy-bios">Legacy BIOS</a></span></p>
+              <p>A whole disk image with a GPT and a FAT32 EFI partition. Write it to a USB stick, or convert it to a VirtualBox disk.</p>
+              <p class="dl-meta"><span data-size="cinder.img">Disk image</span><span><a href="docs.html#vm">How to boot it</a></span></p>
             </div>
             <a class="btn btn-quiet" href="https://github.com/Sirmrcow/CinderOS-releases/releases/latest/download/cinder.img">Download image</a>
           </li>
@@ -73,7 +73,7 @@
         <div class="two-col">
           <div>
             <h2>Driver files</h2>
-            <p class="section-intro">A Realtek RTL8852AU Wi-Fi adapter or an NVIDIA GeForce RTX 50 card also needs a firmware file before Cinder's driver can start.</p>
+            <p class="section-intro">A Realtek RTL8852AU Wi-Fi adapter or an NVIDIA GeForce RTX 30, 40 or 50 card also needs firmware files before Cinder's driver can start.</p>
           </div>
           <div>
             <p><b>Wi-Fi:</b> <a href="drivers/8852A.BIN" download>8852A.BIN</a>, 1.9 MB. Goes in <code>System/</code>.</p>
@@ -108,7 +108,7 @@
           <div>
             <h2>What you need</h2>
             <ul class="plain">
-              <li>An x86-64 PC with UEFI or legacy BIOS, or VirtualBox or VMware</li>
+              <li>An x86-64 PC with UEFI, or VirtualBox or VMware</li>
               <li>256 MiB of memory</li>
               <li>A FAT32 USB stick to keep your files between restarts</li>
               <li>A USB or PS/2 keyboard and mouse</li>
@@ -128,7 +128,7 @@
   <footer class="footer">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
-      <span>Version 0.64, BIP API 19.3</span>
+      <span>Version 0.64, BIP API 20.0</span>
       <a href="publish.html">Publish an app</a>
       <a href="docs.html">Documentation</a>
     </div>

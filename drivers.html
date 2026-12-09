@@ -40,7 +40,9 @@
           <thead><tr><th>Hardware</th><th>Files</th><th>Where they go</th></tr></thead>
           <tbody>
             <tr><td>Realtek RTL8852AU USB Wi-Fi adapter</td><td><code>8852A.BIN</code></td><td><code>System/8852A.BIN</code></td></tr>
-            <tr><td>NVIDIA GeForce RTX 50 card</td><td><code>FMC.BIN</code>, <code>BOOTLDR.BIN</code>, <code>GSP.BIN</code></td><td>The <code>NVIDIA</code> folder in the top of the stick</td></tr>
+            <tr><td>NVIDIA GeForce RTX 50 card (GB20x)</td><td><code>FMC.BIN</code>, <code>BOOTLDR.BIN</code>, <code>GSP.BIN</code></td><td>The <code>NVIDIA</code> folder in the top of the stick</td></tr>
+            <tr><td>NVIDIA GeForce RTX 30 card (GA10x)</td><td><code>GSP.BIN</code>, then <code>GA10X\BOOTLDR.BIN</code> and <code>GA10X\BOOTER_LOAD.BIN</code></td><td>The <code>NVIDIA</code> folder, keeping the <code>GA10X</code> subfolder</td></tr>
+            <tr><td>NVIDIA GeForce RTX 40 card (AD10x)</td><td><code>GSP.BIN</code>, then <code>AD10X\BOOTLDR.BIN</code> and <code>AD10X\BOOTER_LOAD.BIN</code></td><td>The <code>NVIDIA</code> folder, keeping the <code>AD10X</code> subfolder</td></tr>
           </tbody>
         </table>
       </div>
@@ -61,7 +63,7 @@
           <li>
             <div>
               <h3>NVIDIA-Firmware.zip</h3>
-              <p>NVIDIA's GSP firmware for GeForce RTX 50 (GB20x) cards. The zip holds <code>FMC.BIN</code>, <code>BOOTLDR.BIN</code> and <code>GSP.BIN</code>; unzip them into the <code>NVIDIA</code> folder in the top of the stick.</p>
+              <p>NVIDIA's GSP firmware for GeForce RTX 30, 40 and 50 cards. The zip holds <code>GSP.BIN</code> (used by every card), the RTX 50 files <code>FMC.BIN</code> and <code>BOOTLDR.BIN</code>, and the <code>GA10X</code> and <code>AD10X</code> folders with the boot files for RTX 30 and RTX 40. Unzip it all into the <code>NVIDIA</code> folder in the top of the stick.</p>
               <p class="dl-meta"><span>Zip file, 52 MB</span><span><a href="docs.html#drivers">GPU driver notes</a></span></p>
             </div>
             <a class="btn btn-quiet" href="drivers/NVIDIA-Firmware.zip" download>Download NVIDIA firmware</a>
@@ -80,7 +82,7 @@
         </ol>
         <p>The Drivers app also lists the drivers that are already part of Cinder: USB 3, SATA, NVMe and Intel Ethernet are built in, and the SVGA II and NVIDIA drivers are installed from the app. Those don't need a download from this page.</p>
         <div class="note" style="max-width:72ch">
-          <p>The Wi-Fi and NVIDIA drivers are works in progress. Only the adapter chip and graphics family above are supported so far. If a driver does not start, the Drivers app says so and Cinder writes the reason to the serial log.</p>
+          <p>The Wi-Fi and NVIDIA drivers are works in progress. Only the adapter chip and graphics families above are supported so far. RTX 30 and RTX 40 run NVIDIA's GSP firmware and keep the firmware's screen working; the desktop compositor and display take-over are RTX 50 only for now. If a driver does not start, the Drivers app says so and Cinder writes the reason to the serial log.</p>
         </div>
       </div>
     </section>
@@ -90,7 +92,7 @@
         <div class="two-col">
           <div>
             <h2>Where the files come from</h2>
-            <p>The Wi-Fi file is Realtek's firmware for the RTL8852A, published in the Linux kernel firmware collection. The NVIDIA files come from NVIDIA's graphics driver for RTX 50 cards. The files here are unchanged.</p>
+            <p>The Wi-Fi file is Realtek's firmware for the RTL8852A, published in the Linux kernel firmware collection. The NVIDIA files come from NVIDIA's graphics driver for RTX 30, 40 and 50 cards. The files here are unchanged.</p>
             <p><a href="https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/rtw89/rtw8852a_fw-1.bin">Realtek firmware upstream</a><br><a href="https://www.nvidia.com/Download/index.aspx">NVIDIA driver downloads</a></p>
           </div>
           <div>
@@ -98,7 +100,7 @@
             <p class="section-intro" style="margin-bottom:1rem">Compare the SHA-256 of each file after downloading:</p>
             <pre class="code">Get-FileHash .\8852A.BIN -Algorithm SHA256</pre>
             <pre class="code" style="white-space:pre-wrap;overflow-wrap:anywhere">fdb5513cf7372440d7980a61aa4b753b192b056734a978458ae4a4ef7f4b2c1e  8852A.BIN
-a6f95de60c74f197ddce1826dded806a00c3fa4da24e6f9b8d39c183decd4e62  NVIDIA-Firmware.zip</pre>
+bebcd7ed24cdab32b817bc82dec0489ee5e6b8489c982461a1b87a34dc7e31e3  NVIDIA-Firmware.zip</pre>
           </div>
         </div>
       </div>
@@ -108,7 +110,7 @@ a6f95de60c74f197ddce1826dded806a00c3fa4da24e6f9b8d39c183decd4e62  NVIDIA-Firmwar
   <footer class="footer">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
-      <span>Version 0.64, BIP API 19.3</span>
+      <span>Version 0.64, BIP API 20.0</span>
       <a href="drivers.html">Drivers</a>
       <a href="publish.html">Publish an app</a>
       <a href="docs.html">Documentation</a>

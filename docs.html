@@ -95,7 +95,7 @@
         </ul>
         <pre class="code">pacman -S mingw-w64-ucrt-x86_64-libsndfile mingw-w64-ucrt-x86_64-wavpack \
           mingw-w64-ucrt-x86_64-libvpx mingw-w64-ucrt-x86_64-aom</pre>
-        <p>To run it you need either VirtualBox or VMware, or an x86-64 PC with UEFI (or legacy BIOS) and a USB stick.</p>
+        <p>To run it you need either VirtualBox or VMware, or an x86-64 PC with UEFI and a USB stick.</p>
       </section>
 
       <section>
@@ -107,7 +107,7 @@
           <thead><tr><th>File</th><th>What it is</th></tr></thead>
           <tbody>
             <tr><td><code>build/usb/</code></td><td>The files to copy to a USB stick: <code>EFI</code> and <code>System</code></td></tr>
-            <tr><td><code>build/CinderOS.iso</code></td><td>A bootable ISO for virtual machines, UEFI and BIOS</td></tr>
+            <tr><td><code>build/CinderOS.iso</code></td><td>A bootable ISO for virtual machines and UEFI PCs</td></tr>
             <tr><td><code>build/cinder.img</code></td><td>A raw disk image with a GPT and a FAT32 EFI partition</td></tr>
             <tr><td><code>build/usb/System/Cinder.efi</code></td><td>The kernel</td></tr>
           </tbody>
@@ -127,7 +127,7 @@
         <pre class="code">VBoxManage convertfromraw .\build\cinder.img .\build\cinder.vdi --format VDI</pre>
 
         <h3 id="vmware">VMware</h3>
-        <p>Choose <b>Other 64-bit</b>, give it at least 256 MiB, attach the ISO with <b>Connect at power on</b> checked, and pick <b>UEFI</b> or <b>BIOS</b> in the firmware options.</p>
+        <p>Choose <b>Other 64-bit</b>, give it at least 256 MiB, attach the ISO with <b>Connect at power on</b> checked, and pick <b>UEFI</b> in the firmware options.</p>
 
         <div class="note">
           <p>A VM booted from the ISO alone has no writable FAT32 volume, so your account, notes and wallpapers last only until you restart. Attach <code>build/cinder.img</code> as a USB stick or disk to keep them.</p>
@@ -145,8 +145,6 @@
         <div class="note warn">
           <p>If your PC uses BitLocker or Windows Device Encryption, make sure you have the recovery key before you change any firmware settings. Turn Secure Boot back on when you're done.</p>
         </div>
-        <h3 id="legacy-bios">Legacy BIOS</h3>
-        <p>On a PC without UEFI, write the whole <code>build/cinder.img</code> to the stick (this erases it) and choose its legacy boot entry. The BIOS loader needs E820 memory information, extended disk reads and a 32-bit VBE framebuffer.</p>
       </section>
 
       <section>
@@ -254,8 +252,8 @@
           <li><b>Firmware display.</b> A graphics card without a Cinder driver. The picture uses the mode the firmware set up.</li>
           <li><b>No driver yet.</b> Cinder can't use this part.</li>
         </ul>
-        <p>Installable drivers so far are <b>SVGA II graphics</b> for VMware and VirtualBox, which draws the pointer and moves dragged windows in hardware, and an <b>NVIDIA driver</b> for GeForce RTX 50 cards that is still in progress.</p>
-        <p>The RTL8852AU Wi-Fi adapter and the NVIDIA driver need firmware files on the stick. Download them from the <a href="drivers.html">driver files page</a>: <code>8852A.BIN</code> goes in <code>System/</code>, and <code>FMC.BIN</code>, <code>BOOTLDR.BIN</code> and <code>GSP.BIN</code> go in <code>NVIDIA/</code>. Then choose <b>Install</b> in the Drivers app.</p>
+        <p>Installable drivers so far are <b>SVGA II graphics</b> for VMware and VirtualBox, which draws the pointer and moves dragged windows in hardware, and an <b>NVIDIA driver</b> for GeForce RTX 30, 40 and 50 cards that is still in progress. RTX 30 and RTX 40 run NVIDIA's GSP firmware and keep the firmware's screen; the GPU compositor and display take-over are RTX 50 only for now.</p>
+        <p>The RTL8852AU Wi-Fi adapter and the NVIDIA driver need firmware files on the stick. Download them from the <a href="drivers.html">driver files page</a>: <code>8852A.BIN</code> goes in <code>System/</code>. For NVIDIA, <code>GSP.BIN</code> goes in <code>NVIDIA/</code>; RTX 50 also uses <code>FMC.BIN</code> and <code>BOOTLDR.BIN</code> there, while RTX 30 and RTX 40 use the <code>GA10X</code> or <code>AD10X</code> folder. Then choose <b>Install</b> in the Drivers app.</p>
       </section>
 
       <!-- ============ Make apps ============ -->
@@ -400,6 +398,36 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
       </section>
 
       <section>
+        <h2 id="cinder-gfx">Drawing in three dimensions</h2>
+        <p>BIP API 20 adds <b>Cinder Gfx</b>, a low-level 3D pipeline shaped like Metal or Direct3D in miniature. The app keeps its vertices, indices, textures and matrices in its own memory and describes a frame as an array of <code>CgDraw</code> commands. One call transforms, clips and rasterises the whole list into the window:</p>
+        <pre class="code"><span class="kw">#include</span> <span class="s">"bip.h"</span>
+<span class="kw">#include</span> <span class="s">"gfx_math.h"</span>
+
+CgRenderPass pass = {0};
+pass.flags = CGFX_CLEAR_COLOR | CGFX_CLEAR_DEPTH;
+pass.clear_color = 0x00182028;
+
+CgDraw draw = {0};
+draw.vertices = triangle;
+draw.vertex_count = 3;
+draw.layout.stride = <span class="kw">sizeof</span>(Vertex);
+draw.layout.position = 0;
+draw.layout.uv = 12;
+draw.layout.normal = CGFX_NONE;
+draw.layout.color = CGFX_NONE;
+draw.pipeline.flags = CGFX_TEXTURED | CGFX_BILINEAR;
+draw.pipeline.color = 0xffffffff;
+draw.texture = pixels;
+draw.texture_width = draw.texture_height = 64;
+
+cg_mat_identity(draw.mvp);
+api-&gt;gpu_submit(&amp;pass, &amp;draw, 1);
+api-&gt;present();</pre>
+        <p>Each draw carries its own transform, pipeline state and texture, so there is no state to bind and nothing to free. Depth testing and writing, back-face culling, alpha and additive blending, one directional light and bilinear texture sampling are selected with flags. The vertex stage divides by w and produces OpenGL-style coordinates; <code>sdk/gfx_math.h</code> has perspective, look-at and rotation matrices that need no maths library.</p>
+        <p>A pass copies at most 2 MiB of geometry and textures and holds up to 64 draws of 8192 vertices each. Floating-point code needs the SSE registers, so build a 3D app with <code>sse="true"</code> on the <code>&lt;bip&gt;</code> root or <code>--sse</code> for <code>bip_pack.py compile</code>. The <b>Cube</b> demo and the <b>Starfall</b> game in the Cinder menu are working examples; <code>docs/MAKING-APPS.md</code> has the full reference.</p>
+      </section>
+
+      <section>
         <h2 id="run-app">Run your app</h2>
         <ul>
           <li><b>USB stick or installed disk.</b> Copy the <code>MYAPP</code> folder from <code>dist/Apps</code> into <code>Apps</code> on the Cinder volume, then restart.</li>
@@ -410,7 +438,7 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
 
       <section>
         <h2 id="api-versions">API versions</h2>
-        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 19.3. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
+        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 20.0. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
         <table>
           <thead><tr><th>Version</th><th>Added</th></tr></thead>
           <tbody>
@@ -424,6 +452,7 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
             <tr><td>19</td><td>Threads, shared memory, pipes and child processes</td></tr>
             <tr><td>19.2</td><td>App notifications</td></tr>
             <tr><td>19.3</td><td>Dragging files between the desktop, Files and apps</td></tr>
+            <tr><td>20</td><td>Cinder Gfx, a low-level 3D drawing pipeline</td></tr>
           </tbody>
         </table>
         <p>Apps reach the network through the API with UDP and outbound TCP sockets. Sockets belong to the app and close when it exits.</p>
@@ -447,7 +476,7 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
       <section>
         <h2 id="architecture">How Cinder is built</h2>
         <pre class="code">kernel/     the operating system (freestanding C, no libc)
-  boot/     UEFI loader and launcher; bios/ for legacy BIOS
+  boot/     UEFI loader and launcher
   core/     start-up, processes, app loader, crash handling
   mm/       page allocator and page tables
   fs/       block devices, FAT32, disk mounting, installer
@@ -497,7 +526,7 @@ python tools/fsck.py disk.img --extract <span class="s">"/Desktop/My Notes.txt"<
   <footer class="footer">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
-      <span>Version 0.64, BIP API 19.3</span>
+      <span>Version 0.64, BIP API 20.0</span>
       <a href="index.html">Home</a>
       <a href="download.html">Download</a>
       <a href="publish.html">Publish an app</a>
