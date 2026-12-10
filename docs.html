@@ -180,7 +180,9 @@
           <li><b>Control Center.</b> The switches icon beside the clock: Wi-Fi, brightness, wallpapers and the 24-hour clock.</li>
           <li><b>Notifications.</b> The bell beside the clock opens the notification center: toasts from apps and Cinder, an unread dot, dismiss each one or <b>Clear all</b>.</li>
           <li><b>Drag and drop.</b> Drag a file icon or a Files row onto a folder, the desktop, the dock or another app's window. The target is outlined and Escape cancels.</li>
-          <li><b>Windows.</b> Drag by the title bar, double-click it to zoom. Red closes, yellow minimizes, green maximizes.</li>
+          <li><b>Windows.</b> Drag by the title bar, double-click it to zoom. Red closes, yellow minimizes, green maximizes. Drag a window to a screen edge to snap it to that half, to a top corner for a quarter, or to the top to fill the screen; drag its left, right or bottom edge to resize it. Right-click the title bar for the same choices, plus <b>Move to Space</b> and <b>Close Window</b>.</li>
+          <li><b>Spaces.</b> Three desktops. <kbd>Ctrl</kbd> + <kbd>Left</kbd> and <kbd>Ctrl</kbd> + <kbd>Right</kbd> switch between them, and a window stays on its space; the Dock's dot is dimmer for windows on another one.</li>
+          <li><b>Alt+Tab and Mission Control.</b> Hold <kbd>Alt</kbd> and press <kbd>Tab</kbd> to cycle the open windows, letting go to switch. <kbd>Ctrl</kbd> + <kbd>Up</kbd> shows every window on the space at once; choose one with the arrows or the pointer and press <kbd>Enter</kbd>.</li>
           <li><b>Settings.</b> Wi-Fi, General, Software Update (check for and download the latest signed release, install it, or go back to the previous one), Displays (brightness, resolution up to 4K and refresh rate), Wallpaper, Date &amp; Time and Password.</li>
         </ul>
       </section>
@@ -196,6 +198,11 @@
             <tr><td><kbd>Alt</kbd> + <kbd>M</kbd></td><td>Open the focused app's commands in the menu bar</td></tr>
             <tr><td><kbd>Alt</kbd> + <kbd>N</kbd></td><td>Open or close the notification center</td></tr>
             <tr><td><kbd>Alt</kbd> + <kbd>F4</kbd></td><td>Close the active window</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>Tab</kbd></td><td>Cycle the open windows; release <kbd>Alt</kbd> to switch</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Up</kbd></td><td>Mission Control: every window on the space at once</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Left</kbd> / <kbd>Right</kbd></td><td>Switch desktop space</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + arrow</td><td>Snap the active window to a half, fill the screen, or restore it</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>1</kbd> to <kbd>4</kbd></td><td>Snap the active window to a quarter</td></tr>
             <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save in Notes right away</td></tr>
             <tr><td><kbd>Ctrl</kbd> + <kbd>T</kbd> / <kbd>W</kbd> / <kbd>L</kbd></td><td>Browser: new tab, close tab, edit the address</td></tr>
             <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Browser: find text on the page</td></tr>
@@ -440,7 +447,7 @@ api-&gt;present();</pre>
 
       <section>
         <h2 id="api-versions">API versions</h2>
-        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 20.0. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
+        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 20.1. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
         <table>
           <thead><tr><th>Version</th><th>Added</th></tr></thead>
           <tbody>
@@ -455,9 +462,10 @@ api-&gt;present();</pre>
             <tr><td>19.2</td><td>App notifications</td></tr>
             <tr><td>19.3</td><td>Dragging files between the desktop, Files and apps</td></tr>
             <tr><td>20</td><td>Cinder Gfx, a low-level 3D drawing pipeline</td></tr>
+            <tr><td>20.1</td><td>Inbound TCP: <code>tcp_listen</code> and <code>tcp_accept</code></td></tr>
           </tbody>
         </table>
-        <p>Apps reach the network through the API with UDP and outbound TCP sockets. Sockets belong to the app and close when it exits.</p>
+        <p>Apps reach the network through the API with UDP and TCP sockets. They can connect out, or listen on a local port and accept inbound connections. Sockets belong to the app and close when it exits.</p>
       </section>
 
       <section>
@@ -528,7 +536,7 @@ python tools/fsck.py disk.img --extract <span class="s">"/Desktop/My Notes.txt"<
   <footer class="footer">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
-      <span>Version 0.64, BIP API 20.0</span>
+      <span>Version 0.64, BIP API 20.1</span>
       <a href="index.html">Home</a>
       <a href="download.html">Download</a>
       <a href="publish.html">Publish an app</a>

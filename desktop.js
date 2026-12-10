@@ -394,7 +394,7 @@
       ];
     },
     about: function () {
-      return ["Cinder OS 0.6 for x86-64", "Booted from UEFI, 8 logical CPUs", "Display 2560x1600, BIP API 20.0"];
+      return ["Cinder OS 0.6 for x86-64", "Booted from UEFI, 8 logical CPUs", "Display 2560x1600, BIP API 20.1"];
     },
     apps: function () {
       var rows = [];
