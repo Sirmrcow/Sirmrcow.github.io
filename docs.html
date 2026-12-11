@@ -408,33 +408,40 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
       </section>
 
       <section>
-        <h2 id="cinder-gfx">Drawing in three dimensions</h2>
-        <p>BIP API 20 adds <b>Cinder Gfx</b>, a low-level 3D pipeline shaped like Metal or Direct3D in miniature. The app keeps its vertices, indices, textures and matrices in its own memory and describes a frame as an array of <code>CgDraw</code> commands. One call transforms, clips and rasterises the whole list into the window:</p>
+        <h2 id="ember">Drawing in three dimensions</h2>
+        <p>BIP API 21 adds <b>Ember</b>, the system's low-level 3D pipeline and the next step past Cinder Gfx: materials, multiple lights, fog, instancing and lines, with the same one-call command-list shape. The app keeps its vertices, indices, textures, matrices and instance data in its own memory and describes a frame as an array of <code>EmberDraw</code> commands. One call transforms, clips and rasterises the whole list into the window:</p>
         <pre class="code"><span class="kw">#include</span> <span class="s">"bip.h"</span>
-<span class="kw">#include</span> <span class="s">"gfx_math.h"</span>
+<span class="kw">#include</span> <span class="s">"ember_math.h"</span>
 
-CgRenderPass pass = {0};
-pass.flags = CGFX_CLEAR_COLOR | CGFX_CLEAR_DEPTH;
+EmberPass pass;
+ember_pass_clear(&amp;pass);
+pass.flags = EMBER_CLEAR_COLOR | EMBER_CLEAR_DEPTH;
 pass.clear_color = 0x00182028;
+pass.eye[2] = 3.0f;
+pass.sun_direction[2] = 1.0f;
+pass.sun_intensity = 1.0f;
 
-CgDraw draw = {0};
+EmberDraw draw;
+clear_the_draw_fields(&amp;draw);          <span class="c">/* your own zeroing helper */</span>
 draw.vertices = triangle;
 draw.vertex_count = 3;
 draw.layout.stride = <span class="kw">sizeof</span>(Vertex);
 draw.layout.position = 0;
 draw.layout.uv = 12;
-draw.layout.normal = CGFX_NONE;
-draw.layout.color = CGFX_NONE;
-draw.pipeline.flags = CGFX_TEXTURED | CGFX_BILINEAR;
-draw.pipeline.color = 0xffffffff;
+draw.layout.normal = EMBER_NONE;
+draw.layout.color = EMBER_NONE;
+draw.material.flags = EMBER_TEXTURED | EMBER_BILINEAR;
+draw.material.color = 0xffffffff;
+draw.material.diffuse = 1.0f;
 draw.texture = pixels;
 draw.texture_width = draw.texture_height = 64;
+draw.primitive = EMBER_TRIANGLES;
 
-cg_mat_identity(draw.mvp);
-api-&gt;gpu_submit(&amp;pass, &amp;draw, 1);
+em_mat_identity(draw.mvp);
+api-&gt;ember_submit(&amp;pass, &amp;draw, 1);
 api-&gt;present();</pre>
-        <p>Each draw carries its own transform, pipeline state and texture, so there is no state to bind and nothing to free. Depth testing and writing, back-face culling, alpha and additive blending, one directional light and bilinear texture sampling are selected with flags. The vertex stage divides by w and produces OpenGL-style coordinates; <code>sdk/gfx_math.h</code> has perspective, look-at and rotation matrices that need no maths library.</p>
-        <p>A pass copies at most 2 MiB of geometry and textures and holds up to 64 draws of 8192 vertices each. Floating-point code needs the SSE registers, so build a 3D app with <code>sse="true"</code> on the <code>&lt;bip&gt;</code> root or <code>--sse</code> for <code>bip_pack.py compile</code>. The <b>Cube</b> demo and the <b>Starfall</b> game in the Cinder menu are working examples; <code>docs/MAKING-APPS.md</code> has the full reference.</p>
+        <p>Each draw carries its own transform, material and texture, so there is no state to bind and nothing to free. Depth testing and writing, front and back culling, alpha and additive blending, texture repeat, and up to eight point lights plus a directional sun are selected with flags and the pass. Materials add ambient, diffuse, specular and emissive terms; fog blends by view distance. Instanced draws share one mesh and take a world transform and tint per instance.</p>
+        <p>A pass copies at most 8 MiB of geometry, textures and instance data and holds up to 128 draws of 32768 vertices each, with 524288 transformed vertices and 174762 triangles per submit. Floating-point code needs the SSE registers, so build a 3D app with <code>sse="true"</code> on the <code>&lt;bip&gt;</code> root or <code>--sse</code> for <code>bip_pack.py compile</code>. The <b>Cube</b> demo and the <b>Starfall</b> game in the Cinder menu are working examples. Cinder Gfx (<code>gpu_submit</code>) remains for apps built against API 20; <code>docs/MAKING-APPS.md</code> has the full reference.</p>
       </section>
 
       <section>
@@ -448,7 +455,7 @@ api-&gt;present();</pre>
 
       <section>
         <h2 id="api-versions">API versions</h2>
-        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 20.1. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
+        <p>The <code>BipApi</code> table in <code>sdk/bip.h</code> grows over time; it's at version 21.0. Older apps keep working, so check <code>api-&gt;version</code> before you use something new. A few milestones:</p>
         <table>
           <thead><tr><th>Version</th><th>Added</th></tr></thead>
           <tbody>
@@ -462,8 +469,9 @@ api-&gt;present();</pre>
             <tr><td>19</td><td>Threads, shared memory, pipes and child processes</td></tr>
             <tr><td>19.2</td><td>App notifications</td></tr>
             <tr><td>19.3</td><td>Dragging files between the desktop, Files and apps</td></tr>
-            <tr><td>20</td><td>Cinder Gfx, a low-level 3D drawing pipeline</td></tr>
+            <tr><td>20</td><td>Cinder Gfx, a low-level 3D drawing pipeline (legacy)</td></tr>
             <tr><td>20.1</td><td>Inbound TCP: <code>tcp_listen</code> and <code>tcp_accept</code></td></tr>
+            <tr><td>21</td><td>Ember: lights, fog, instancing and lines with <code>ember_submit</code></td></tr>
           </tbody>
         </table>
         <p>Apps reach the network through the API with UDP and TCP sockets. They can connect out, or listen on a local port and accept inbound connections. Sockets belong to the app and close when it exits.</p>
@@ -537,7 +545,7 @@ python tools/fsck.py disk.img --extract <span class="s">"/Desktop/My Notes.txt"<
   <footer class="footer">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="30" height="30">Cinder OS</a>
-      <span>Version 0.64, BIP API 20.1</span>
+      <span>Version 0.64, BIP API 21.0</span>
       <a href="index.html">Home</a>
       <a href="download.html">Download</a>
       <a href="publish.html">Publish an app</a>
