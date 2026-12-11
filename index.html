@@ -259,13 +259,13 @@ Write up the boot notes.</textarea>
 
 <span class="kw">static void</span> <span class="fn">draw</span>(<span class="kw">void</span>)
 {
-    api-&gt;fill(0, 0, 360, 220, 0xf3f6ff);
-    api-&gt;text(40, 24, 0x1c2340, BIP_FONT_UI, <span class="s">"Clicks"</span>);
-    api-&gt;text(40, 50, 0x3e48a6, BIP_FONT_BODY, number(clicks));
-    api-&gt;text(200, 24, 0x5e6787, BIP_FONT_SMALL, <span class="s">"Best"</span>);
-    api-&gt;text(200, 44, 0x5e6787, BIP_FONT_UI, number(best));
-    api-&gt;round_rect(40, 110, 180, 48, 12, 0x4654c8);
-    api-&gt;text(86, 123, 0xffffff, BIP_FONT_UI, <span class="s">"Click me"</span>);
+    api-&gt;fill(0, 0, 360, 220, BIP_RGB(243, 246, 255));
+    api-&gt;text(40, 24, BIP_RGB(28, 35, 64), BIP_FONT_UI, <span class="s">"Clicks"</span>);
+    api-&gt;text(40, 50, BIP_RGB(62, 72, 166), BIP_FONT_BODY, number(clicks));
+    api-&gt;text(200, 24, BIP_RGB(94, 103, 135), BIP_FONT_SMALL, <span class="s">"Best"</span>);
+    api-&gt;text(200, 44, BIP_RGB(94, 103, 135), BIP_FONT_UI, number(best));
+    api-&gt;round_rect(40, 110, 180, 48, 12, BIP_RGB(70, 84, 200));
+    api-&gt;text(86, 123, BIP_WHITE, BIP_FONT_UI, <span class="s">"Click me"</span>);
     api-&gt;present();
 }
 

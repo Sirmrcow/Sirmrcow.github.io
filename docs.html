@@ -367,9 +367,9 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
 
 <span class="kw">static void</span> draw(<span class="kw">void</span>)
 {
-    api-&gt;fill(0, 0, width, height, 0xf3f6ff);
-    api-&gt;text(40, 24, 0x1c2340, BIP_FONT_UI, <span class="s">"Press Space or click"</span>);
-    api-&gt;round_rect(40, 80, 180, 48, 12, clicks % 2 ? 0xff5a1f : 0x4654c8);
+    api-&gt;fill(0, 0, width, height, BIP_RGB(243, 246, 255));
+    api-&gt;text(40, 24, BIP_RGB(28, 35, 64), BIP_FONT_UI, <span class="s">"Press Space or click"</span>);
+    api-&gt;round_rect(40, 80, 180, 48, 12, clicks % 2 ? BIP_RGB(255, 90, 31) : BIP_RGB(70, 84, 200));
     api-&gt;present();
 }
 
@@ -392,6 +392,7 @@ python tools/bip_pack.py build MyApp --iso MyApp/dist/Test.iso</pre>
     }
     <span class="kw">return</span> 0;
 }</pre>
+        <p>Colours are red, green and blue: <code>BIP_RGB(70, 84, 200)</code>, or a name such as <code>BIP_WHITE</code> or <code>BIP_ORANGE</code>. To read one from a settings file, use <code>bip_color("#f80")</code>. You never write the packed <code>0xRRGGBB</code> value yourself.</p>
         <h3 id="ready-made-controls">Ready-made controls</h3>
         <p>Include <code>bip_ui.h</code> for labels, buttons, checkboxes and text fields with keyboard focus. Set up <code>BipUi ui = {.api = api};</code>, pass each event to <code>bip_ui_handle</code>, and redraw with <code>bip_ui_draw</code> when it reports a change.</p>
         <table>
